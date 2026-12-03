@@ -1,0 +1,32 @@
+# KAZIPAP Backend Dependencies
+# Generated on 2026-12-03
+
+# Core Framework
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+starlette==1.10.0
+
+# Database
+# SQLite is built-in, no extra dependency needed
+
+# Authentication & Security
+pyjwt==2.15.1
+pwdlib[argon2]==0.4.2
+python-multipart==0.0.12
+
+# Validation
+pydantic==2.10.0
+pydantic-core==2.27.0
+email-validator==2.2.0
+
+# Utilities
+python-dotenv==1.0.1
+
+# Testing
+pytest==9.2.0
+pytest-asyncio==1.5.0
+httpx==0.28.0
+
+# Type Checking (optional)
+# mypy==1.13.0
+# types-requests==2.32.0

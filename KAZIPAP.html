@@ -1,0 +1,1054 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>KAZIPAP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: mobile-first purple app header, amber primary actions, bottom tab bar for worker and employer, scrolling tab row for admin. Brand colours and Arial per the owner's brief. Single light theme by design. */
+:root{
+  --purple:#4B2E83; --amber:#F9A825; --lav:#EFE9F7; --cream:#FFF8E1; --ink:#1B1B1B;
+  --bg:#FFFFFF; --muted:#5E5870; --line:#D9D0E8; --good:#2E7D32; --good-soft:#E3F1E4; --bad:#B3261E; --bad-soft:#FBE3E0; --warn-ink:#7A4E00;
+  --f:Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;line-height:1.15;color:var(--purple);text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,3.2rem);font-weight:800}
+h2{font-size:1.35rem}h3{font-size:1.05rem}
+p{margin:0}a{color:var(--purple);font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.in{max-width:960px;margin:0 auto}
+.muted{color:var(--muted)}.sm{font-size:.85rem}.mono{font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-direction:column;gap:1rem}.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+
+/* header */
+.hdr{background:var(--purple);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--purple);z-index:10}
+.hdr .in{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding-block:.7rem}
+.logo{font-weight:800;font-size:1.35rem;letter-spacing:.01em;color:#fff;text-decoration:none;display:inline-flex}
+.logo b{color:var(--amber)}
+.hdr .row{gap:.4rem}
+.lang{display:flex;border:1.5px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;padding:.3rem .55rem;font-weight:700;cursor:pointer;min-height:32px}
+.lang button[aria-pressed=true]{background:var(--amber);color:var(--ink)}
+.pnav{background:var(--lav);border-bottom:1px solid var(--line)}
+.pnav .in{display:flex;gap:.2rem;overflow-x:auto;padding-block:.3rem}
+.pnav a,.pnav button{white-space:nowrap;text-decoration:none;font-weight:700;padding:.55rem .8rem;border-radius:6px;color:var(--purple);background:none;border:0;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.pnav [aria-current=page]{background:var(--purple);color:#fff}
+
+/* buttons / fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:48px;padding:.65rem 1.1rem;border-radius:10px;border:2px solid var(--purple);background:#fff;color:var(--purple);font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{background:var(--lav)}
+.btn.pri{background:var(--purple);color:#fff}.btn.pri:hover{filter:brightness(1.15)}
+.btn.amb{background:var(--amber);border-color:var(--amber);color:var(--ink)}.btn.amb:hover{filter:brightness(.95)}
+.btn.s{min-height:38px;padding:.3rem .8rem;font-size:.88rem;border-radius:8px}
+.btn.big{width:100%;min-height:56px;font-size:1.1rem}
+.btn.grn{background:var(--good);border-color:var(--good);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.fld{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.fld>label,.lbl{font-weight:700;font-size:.9rem;color:#3a3450}
+.hint{font-size:.8rem;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;min-height:48px;padding:.6rem .75rem;border:1.5px solid #bdb3d3;border-radius:10px;background:#fff}
+textarea{min-height:96px;resize:vertical}
+.chk{display:flex;gap:.65rem;align-items:flex-start;cursor:pointer;padding:.35rem 0}
+.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--purple)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+.err{background:var(--bad-soft);color:var(--bad);padding:.6rem .8rem;border-radius:8px;font-weight:700}
+.ok{background:var(--good-soft);color:var(--good);padding:.6rem .8rem;border-radius:8px;font-weight:700}
+.note{background:var(--cream);border:1px solid var(--amber);border-radius:10px;padding:.7rem .9rem;font-size:.92rem}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:1rem}
+.card.lv{background:var(--lav);border-color:var(--lav)}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:.15rem .6rem;border-radius:99px;background:var(--lav);color:var(--purple);white-space:nowrap}
+.pill.g{background:var(--good-soft);color:var(--good)}.pill.a{background:var(--cream);color:var(--warn-ink);border:1px solid var(--amber)}.pill.r{background:var(--bad-soft);color:var(--bad)}
+.seg{display:flex;gap:.5rem;flex-wrap:wrap}
+.seg label{flex:1;min-width:140px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;min-height:48px;align-items:center;justify-content:center;text-align:center;border:2px solid var(--purple);border-radius:99px;font-weight:700;color:var(--purple);cursor:pointer;padding:.3rem .8rem}
+.seg input:checked+span{background:var(--purple);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
+.prog{height:8px;background:#ddd;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--amber)}
+
+/* public */
+.hero{background:var(--lav);padding-block:2rem 2.2rem}
+.hero .in{display:flex;flex-direction:column;gap:1rem}
+.hero .btns{display:grid;gap:.7rem;max-width:520px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+.tile{display:flex;gap:.6rem;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:.7rem;font-weight:700;background:#fff;text-decoration:none;color:var(--ink);min-height:56px}
+.tile i{width:22px;height:22px;border-radius:50%;background:var(--amber);flex:none}
+.sec{padding-block:1.6rem}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.steps3 .card b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--purple);color:#fff;margin-bottom:.4rem}
+.strip{background:var(--purple);color:#fff;border-radius:12px;padding:1rem;text-align:center}
+.strip b{display:block;font-size:1.1rem}.strip span{color:var(--amber);font-weight:700}
+.foot{background:var(--ink);color:#ddd;padding-block:1.5rem 6rem;font-size:.9rem}
+.foot a{color:var(--amber)}
+.rolegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}
+details.faq{border:1.5px solid var(--line);border-radius:10px;padding:.2rem .9rem;background:#fff}
+details.faq summary{cursor:pointer;font-weight:700;padding:.7rem 0;min-height:44px;color:var(--purple)}
+details.faq[open]{background:var(--lav)}
+.wa{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:6;background:#25D366;color:#fff;font-weight:800;text-decoration:none;border-radius:99px;padding:.7rem 1rem;box-shadow:0 2px 8px rgba(0,0,0,.3);min-height:48px;display:inline-flex;align-items:center}
+.wa.low{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+
+/* app */
+.bnav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom,0px)}
+.bnav .in{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.bnav a{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.5rem .2rem;text-decoration:none;font-size:.78rem;color:#777;min-height:56px;font-weight:600}
+.bnav a::before{content:"";width:22px;height:22px;border-radius:50%;background:#ccc}
+.bnav a[aria-current=page]{color:var(--purple)}.bnav a[aria-current=page]::before{background:var(--purple)}
+.app{padding-block:1.2rem 6rem}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.stat{background:var(--lav);border-radius:12px;padding:.8rem .4rem;text-align:center}
+.stat b{display:block;font-size:1.35rem;color:var(--purple)}.stat span{font-size:.78rem;color:var(--muted)}
+.item{display:flex;justify-content:space-between;gap:.7rem;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:.7rem .9rem;flex-wrap:wrap;min-width:0}
+.item .l{min-width:0;flex:1 1 180px}
+.item.inv{background:var(--cream);border-color:var(--amber)}
+.tl{display:flex;flex-direction:column;gap:.9rem;position:relative;padding-left:2rem}
+.tl::before{content:"";position:absolute;left:11px;top:6px;bottom:10px;width:3px;background:#ddd}
+.tl div{position:relative;font-weight:700}
+.tl div::before{content:"";position:absolute;left:-2rem;top:0;width:24px;height:24px;border-radius:50%;background:#ccc}
+.tl div.on::before{background:var(--good)}.tl div.off{color:#888}.tl div.bad::before{background:var(--bad)}
+.tw{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:.5rem .65rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--lav);color:var(--purple);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.days{display:flex;gap:.3rem;flex-wrap:wrap}
+.days label{display:flex;flex-direction:column;align-items:center;font-size:.72rem;font-weight:700;gap:.1rem;min-width:40px}
+.days input{width:24px;height:24px;accent-color:var(--purple)}
+.atabs{display:flex;gap:.25rem;overflow-x:auto;padding-block:.3rem}
+.atabs a{white-space:nowrap;text-decoration:none;padding:.5rem .8rem;border-radius:8px;font-size:.88rem;color:var(--purple);min-height:40px;display:inline-flex;align-items:center;background:#fff;border:1.5px solid var(--line)}
+.atabs a[aria-current=page]{background:var(--purple);color:#fff;border-color:var(--purple)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:10px;z-index:20;max-width:90vw;font-weight:700}
+.net-on{color:var(--good);font-size:1.2rem;vertical-align:middle}.net-off{color:var(--bad);font-size:1.2rem;vertical-align:middle}
+.btn.loading{opacity:.7;pointer-events:none}.btn.loading::after{content:'';display:inline-block;width:1rem;height:1rem;border:2px solid currentColor;border-radius:50%;border-right-color:transparent;animation:spin 1s linear infinite;margin-left:.5rem}@keyframes spin{to{transform:rotate(360deg)}}
+.legal h3{margin-top:1rem}.legal p,.legal li{margin-top:.4rem}
+pre.csv{background:var(--lav);padding:.7rem;border-radius:8px;overflow-x:auto;font-size:.8rem;margin:0}
+@media(max-width:380px){.cards3{grid-template-columns:1fr}}
+</style>
+
+<div id="app"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+/* =========================================================
+   KAZIPAP - Job Placement Platform
+   Production Single-Page Application
+   Communicates with FastAPI backend via REST API
+   ========================================================= */
+const COMM=0.10, DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
+const WA='254745803129';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kes=n=>'KES '+Math.round(n).toLocaleString('en-KE');
+const kb=n=>Math.max(1,Math.round(n/1024))+' KB';
+const p2=n=>String(n).padStart(2,'0');
+const fmtD=iso=>{try{return new Date(iso).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+const fmtDT=ts=>{try{return new Date(ts).toLocaleString('en-KE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+function monday(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return `${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}`}
+const addDays=(iso,n)=>{const x=new Date(iso+'T00:00:00');x.setDate(x.getDate()+n);return monday(x)};
+const wkLabel=w=>'Week of '+new Date(w+'T00:00:00').toLocaleDateString('en-KE',{day:'numeric',month:'short'});
+const normPhone=s=>{const d=String(s).replace(/[\s\-()]/g,'');const m=d.match(/^(?:\+?254|0)([17]\d{8})$/);return m?'0'+m[1]:''};
+const phoneFmt=p=>p?p.replace(/^(\d{4})(\d{3})(\d{3})$/,'$1 $2 $3'):'';
+const age=iso=>{const b=new Date(iso),n=new Date();let a=n.getFullYear()-b.getFullYear();const m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,5000)}
+
+/* ---------- API client (same origin; FastAPI serves this page at /app) ---------- */
+const TOKEN_KEY='kazipap.token';
+const REFRESH_TOKEN_KEY='kazipap.refresh_token';
+let token=null;
+let refreshToken=null;
+try{token=localStorage.getItem(TOKEN_KEY)||null;refreshToken=localStorage.getItem(REFRESH_TOKEN_KEY)||null}catch(e){}
+function setToken(t){token=t||null;try{token?localStorage.setItem(TOKEN_KEY,token):localStorage.removeItem(TOKEN_KEY)}catch(e){}}
+function setRefreshToken(t){refreshToken=t||null;try{t?localStorage.setItem(REFRESH_TOKEN_KEY,t):localStorage.removeItem(REFRESH_TOKEN_KEY)}catch(e){}}
+class ApiError extends Error{constructor(status,message,auth){super(message);this.name='ApiError';this.status=status;this.auth=!!auth}}
+
+let refreshPromise=null;
+async function refreshAccessToken(){
+  if(refreshPromise) return refreshPromise;
+  if(!refreshToken) throw new ApiError(401,'No refresh token available',true);
+  
+  refreshPromise = (async () => {
+    try{
+      const res=await fetch('/auth/refresh',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({refresh_token:refreshToken})
+      });
+      if(!res.ok){
+        const text=await res.text();
+        let msg='Token refresh failed';
+        if(text){try{msg=JSON.parse(text).detail||msg}catch(e){msg=text}}
+        throw new ApiError(res.status,msg,true);
+      }
+      const data=await res.json();
+      setToken(data.access_token);
+      setRefreshToken(data.refresh_token);
+      return data.access_token;
+    }finally{
+      refreshPromise=null;
+    }
+  })();
+  return refreshPromise;
+}
+
+async function api(path,opts){
+  const o=opts||{},needAuth=o.auth!==false,method=o.method||'GET';
+  const headers={Accept:'application/json'};
+  if(o.body!==undefined)headers['Content-Type']='application/json';
+  if(needAuth&&token)headers.Authorization='Bearer '+token;
+  let res;
+  try{res=await fetch(path,{method,headers,body:o.body===undefined?undefined:JSON.stringify(o.body)})}
+  catch(e){throw new ApiError(0,'Cannot reach the KAZIPAP server. Check your connection and try again.',needAuth)}
+  if(res.status===204)return null;
+  const text=await res.text();
+  let data=null;
+  if(text){try{data=JSON.parse(text)}catch(e){data=null}}
+  if(!res.ok){
+    // Auto-refresh on 401 for authenticated requests
+    if(res.status===401 && needAuth && token && path!=='/auth/refresh'){
+      try{
+        await refreshAccessToken();
+        // Retry original request with new token
+        const headers2={Accept:'application/json'};
+        if(o.body!==undefined)headers2['Content-Type']='application/json';
+        if(token)headers2.Authorization='Bearer '+token;
+        res=await fetch(path,{method,headers:headers2,body:o.body===undefined?undefined:JSON.stringify(o.body)});
+        if(res.ok){
+          const text2=await res.text();
+          return text2?JSON.parse(text2):null;
+        }
+      }catch(e){
+        // Refresh failed, will throw below
+      }
+    }
+    let msg=(data&&data.detail)||('Request failed ('+res.status+').');
+    if(Array.isArray(msg))msg=msg.map(x=>x&&x.msg?x.msg:String(x)).join(' ');
+    else if(typeof msg!=='string')msg='The server could not accept that request.';
+    throw new ApiError(res.status,msg,needAuth);
+  }
+  return data;
+}
+
+/* ---------- language (English and Swahili) ---------- */
+const SW={
+ 'Home':'Mwanzo','Services':'Huduma','How it works':'Jinsi inavyofanya kazi','Contact':'Wasiliana','About':'Kuhusu','FAQ':'Maswali','Legal':'Sheria',
+ 'Log in':'Ingia','Log out':'Toka','Join as Employer':'Jiunge kama Mwajiri','Join as Employee':'Jiunge kama Mfanyakazi',
+ 'Vetted workers for employers.':'Wafanyakazi waliothibitishwa kwa waajiri.','Free registration for workers.':'Usajili ni BURE kwa wafanyakazi.',
+ 'What we offer':'Tunachotoa','Request this':'Omba huduma hii','Next':'Endelea','Back':'Rudi','Submit registration':'Tuma usajili',
+ 'Request workers':'Omba wafanyakazi','Invoices':'Ankara','Account':'Akaunti','Workers':'Wafanyakazi','Request':'Omba','Jobs':'Kazi','Pay':'Malipo','Profile':'Wasifu',
+ 'Job offers':'Ofa za kazi','Payments':'Malipo','My registration':'Usajili wangu','Submitted':'Imetumwa','Referees called':'Wadhamini wamepigiwa','Verified':'Imethibitishwa',
+ 'Accept':'Kubali','Decline':'Kataa','Confirm days':'Thibitisha siku','Confirmed':'Imethibitishwa','Pay by M-Pesa':'Lipa kwa M-Pesa','Skilled':'Mwenye ujuzi','Unskilled':'Bila ujuzi',
+ 'Call / WhatsApp':'Piga simu / WhatsApp','Registration is FREE for workers.':'Usajili ni BURE kwa wafanyakazi.','Phone number':'Namba ya simu','Send code':'Tuma nambari','Your details':'Maelezo yako',
+ 'Work you want':'Kazi unayotaka','Skills and availability':'Ujuzi na upatikanaji','Referees and consent':'Wadhamini na idhini','Amount due':'Kiasi kinachodaiwa','Open requests':'Maombi wazi','Workers on site':'Wafanyakazi kazini'
+};
+let LANG=(()=>{try{return localStorage.getItem('kazipap.lang')==='sw'?'sw':'en'}catch(e){return 'en'}})();
+const T=s=>LANG==='sw'&&SW[s]?SW[s]:s;
+
+/* ---------- catalogue ---------- */
+const GROUPS=['Town services','Construction (masonry)','Farm and other'];
+const mkRole=(id,g,n,sk,d)=>({id,g,n,sk,d,hide:false});
+const ROLES0=[
+ mkRole('househelp',0,'House help / nanny',0,'Cleaning, cooking, laundry and child care in a home.'),
+ mkRole('cleaner',0,'Cleaner',0,'Offices, shops, schools and homes.'),
+ mkRole('guard',0,'Security guard',1,'Day or night guarding of homes, shops and sites.'),
+ mkRole('shop',0,'Shop attendant',0,'Serving customers and stocking shelves.'),
+ mkRole('salonist',0,'Salonist',1,'Hair, braiding and beauty services.'),
+ mkRole('kinyozi',0,'Kinyozi attendant',1,'Barbering and shaving.'),
+ mkRole('petrol',0,'Petrol station attendant',0,'Fuel pump service and forecourt work.'),
+ mkRole('bartender',0,'Bartender',1,'Bar service and stock control.'),
+ mkRole('carwash',0,'Carwash attendant',0,'Washing and cleaning vehicles.'),
+ mkRole('cook',0,'Cook / kitchen',1,'Cooking and kitchen help for homes and hotels.'),
+ mkRole('event',0,'Event staff / waiter',0,'Serving and setup at events.'),
+ mkRole('driver',0,'Driver',1,'Light vehicles and trucks. Licence checked.'),
+ mkRole('boda',0,'Boda boda rider',1,'Motorbike deliveries and transport. Licence checked.'),
+ mkRole('mason',1,'Mason / fundi',1,'Block laying, walling and general building.'),
+ mkRole('plasterer',1,'Plasterer',1,'Wall and floor plastering and finishing.'),
+ mkRole('steel',1,'Steel fixer / bar bender',1,'Cutting, bending and fixing reinforcement steel.'),
+ mkRole('formwork',1,'Formwork carpenter',1,'Building and removing timber formwork.'),
+ mkRole('foreman',1,'Foreman / supervisor',1,'Leads a site crew and reports progress.'),
+ mkRole('helper',1,"Mason's helper",0,'Assists masons, mixes and carries.'),
+ mkRole('carrier',1,'Material / water carrier',0,'Carries bricks, sand, cement and water.'),
+ mkRole('sitecleaner',1,'Site cleaner',0,'Clears rubble and keeps the site tidy.'),
+ mkRole('watchman',1,'Watchman',0,'Watches a site and stores at night.'),
+ mkRole('farm',2,'General farm work',0,'Planting, weeding, harvesting and animal care.'),
+ mkRole('casual',2,'Any casual work',0,'Short tasks of any kind.')
+];
+
+/* ---------- database (server-backed) ---------- */
+function blank(){return {v:2,users:[],workers:[],employers:[],roles:ROLES0.map(r=>({...r})),requests:[],att:{},invoices:[],payouts:{},outbox:[],log:[],inbox:[],session:null,settings:{nea:'',email:'',address:'',hours:'',till:'',facebook:'',instagram:'',tiktok:'',maps:''}}}
+let db=blank();
+const role=id=>db.roles.find(r=>r.id===id);
+const rName=id=>{const r=role(id);return r?r.n:id};
+const wById=id=>db.workers.find(w=>w.id===id);
+const eById=id=>db.employers.find(e=>e.id===id);
+const initName=w=>{const p=w.name.trim().split(/\s+/);return p[0]+(p[1]?' '+p[p.length-1][0]+'.':'')};
+
+function applyPublic(p){p=p||{};db.roles=(p.roles||[]).map(r=>({...r}));db.settings=Object.assign({},db.settings,p.settings||{})}
+async function loadPublic(){applyPublic(await api('/state/public',{auth:false}));ui.serverDown=false}
+function applyState(state){const fresh=blank();if(state&&state.db)Object.assign(fresh,state.db);db=fresh}
+async function refresh(){
+  if(!token){await loadPublic();render();return}
+  const state=await api('/state');
+  applyState(state);
+  if(state.user&&state.user.role==='founder'){try{db.inbox=await api('/admin/contact')}catch(e){db.inbox=[]}}
+  render();
+}
+async function boot(){
+  try{await loadPublic()}catch(e){ui.serverDown=true}
+  if(token){
+    try{await refresh();return}
+    catch(e){if(e.status!==401)toast(e.message);setToken(null)}
+  }
+  render();
+}
+const attKey=(rid,wid,wk)=>rid+'|'+wid+'|'+wk;
+function invCalc(i){const paid=(i.payments||[]).reduce((s,p)=>s+p.amount,0),total=i.labour+i.commission,due=Math.max(0,total-paid);
+  return {paid,total,due,labourPaid:paid>=i.labour,commDue:Math.max(0,i.commission-Math.max(0,paid-i.labour)),status:due<=0?'Paid':'Unpaid'}}
+
+/* ---------- session, routing ---------- */
+const ui={step:0,wd:null,err:'',login:{mode:'phone',step:0,phone:'',email:'',devCode:''},adm:{email:''},ew:'week',reqSel:null,preRole:'',openId:null,ap:'workers',openInv:null,payOpen:null,attReq:'',attWeek:'',csv:'',csvMsg:'',thanks:null,avRole:'',invMsg:'',serverDown:false,networkOnline:navigator.onLine,loading:{}};
+const me=()=>db.users.find(u=>u.id===db.session)||null;
+
+// Network status tracking
+window.addEventListener('online',()=>{ui.networkOnline=true;render()});
+window.addEventListener('offline',()=>{ui.networkOnline=false;render()});
+
+// Loading state helpers
+function setLoading(key,val){ui.loading[key]=val;render()}
+function isLoading(key){return !!ui.loading[key]}
+
+// Duplicate submission prevention
+const pendingSubmissions=new Set();
+function trySubmit(key,fn){
+  if(pendingSubmissions.has(key))return false;
+  pendingSubmissions.add(key);
+  setLoading(key,true);
+  Promise.resolve(fn()).finally(()=>{pendingSubmissions.delete(key);setLoading(key,false)});
+  return true;
+}
+const PUB=['home','about','services','how','contact','faq','legal','join-employee','join-employer','login','admin','thanks'];
+const homeOf=u=>!u?'login':u.role==='worker'?'w-home':u.role==='employer'?'e-home':'a-home';
+const cur=()=>location.hash.slice(1)||'home';
+const go=r=>{if(location.hash==='#'+r)render();else location.hash=r};
+const myW=u=>wById(u.id);
+const myE=u=>eById(u.empId);
+
+function render(){
+  const r=cur(),u=me(),el=$('#app');
+  let body='',app=false;
+  if(PUB.includes(r)){body=pubView(r,u)}
+  else if(r.startsWith('w-')&&u?.role==='worker'){app=true;body=wView(r,u)}
+  else if(r.startsWith('e-')&&u?.role==='employer'){app=true;body=eView(r,u)}
+  else if(r.startsWith('a-')&&(u?.role==='founder'||u?.role==='staff')){app=true;body=aView(r,u)}
+  else{body=pubView(r.startsWith('a-')?'admin':'login',u,'Please log in to open that page.')}
+  el.innerHTML=header(u,r,app)+(app?navFor(u,r):pubNav(r))+`<main class="${app?'app':''} gut"><div class="in ${app?'stack':''}">${app?body:''}</div>${app?'':body}</main>`+(app?bottomNav(u,r):footer())+`<a class="wa ${app&&u.role==='founder'||app&&u.role==='staff'?'low':app?'':'low'}" href="https://wa.me/${WA}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`;
+}
+function header(u,r,app){
+  const netStatus=ui.networkOnline?'<span class="net-on" title="Online">●</span>':'<span class="net-off" title="Offline">●</span>';
+  return `<header class="hdr gut"><div class="in"><a class="logo" href="#home" aria-label="KAZIPAP home">KAZI<b>PAP</b></a>
+  <div class="row"><div class="lang" role="group" aria-label="Language"><button data-act="lang" data-l="en" aria-pressed="${LANG==='en'}">EN</button><button data-act="lang" data-l="sw" aria-pressed="${LANG==='sw'}">SW</button></div>
+  ${u?`${app?'':`<a class="btn amb s" href="#${homeOf(u)}">Dashboard</a>`}<button class="btn s" data-act="logout">${T('Log out')}</button>`:`<a class="btn amb s" href="#login">${T('Log in')}</a>`}${netStatus}</div></div></header>
+  ${ui.serverDown?`<div class="err gut" role="alert"><div class="in">The KAZIPAP server could not be reached. Start the server and reload this page.</div></div>`:''}`;
+}
+function pubNav(r){
+  const L=[['home','Home'],['services','Services'],['how','How it works'],['about','About'],['contact','Contact'],['faq','FAQ'],['legal','Legal']];
+  return `<nav class="pnav gut" aria-label="Main"><div class="in">${L.map(([k,t])=>`<a href="#${k}"${r===k?' aria-current="page"':''}>${T(t)}</a>`).join('')}</div></nav>`;
+}
+function navFor(u,r){
+  if(u.role==='worker'||u.role==='employer')return '';
+  const full=u.role==='founder';
+  const L=[['a-home','Overview'],['a-people','Approvals'],['a-requests','Requests'],['a-attendance','Attendance'],['a-invoices','Invoices'],['a-payouts','Payouts'],...(full?[['a-catalogue','Catalogue'],['a-import','Import'],['a-reports','Reports'],['a-log','Log']]:[])];
+  return `<nav class="gut" style="background:var(--lav)" aria-label="Admin"><div class="in atabs">${L.map(([k,t])=>`<a href="#${k}"${r===k?' aria-current="page"':''}>${t}</a>`).join('')}</div></nav>`;
+}
+function bottomNav(u,r){
+  if(u.role==='worker')var L=[['w-home','Home'],['w-jobs','Jobs'],['w-pay','Pay'],['w-profile','Profile']];
+  else if(u.role==='employer')L=[['e-home','Home'],['e-request','Request'],['e-workers','Workers'],['e-invoices','Invoices'],['e-account','Account']];
+  else return '';
+  return `<nav class="bnav gut" aria-label="App"><div class="in">${L.map(([k,t])=>`<a href="#${k}"${r===k?' aria-current="page"':''}>${T(t)}</a>`).join('')}</div></nav>`;
+}
+function footer(){
+  const s=db.settings;
+  return `<footer class="foot gut"><div class="in stack"><div><b style="color:#fff;font-size:1.1rem">KAZI<span style="color:var(--amber)">PAP</span></b> Kazi papo hapo.</div>
+  <div>Job placement for casual, task-based and in-house permanent workers. Registration is free for workers.</div>
+  <div>Founders: Kenneth Munene Kiura 0745 803 129. James Mugendi Kinyua 0729 578 263.<br>Chuka town, Kenya.${s.address?' '+esc(s.address):''}</div>
+  ${s.email?`<div>Email: ${esc(s.email)}</div>`:''}
+  ${s.nea?`<div><b style="color:#fff">NEA licence no. ${esc(s.nea)}</b></div>`:''}
+  <div class="row">${['facebook','instagram','tiktok'].filter(k=>s[k]).map(k=>`<span>${k[0].toUpperCase()+k.slice(1)}: ${esc(s[k])}</span>`).join('')}</div>
+  <div class="row"><a href="#legal">Privacy policy</a><a href="#legal">Terms of use</a><a href="#admin">Staff login</a></div></div></footer>`;
+}
+
+/* ---------- small form helpers ---------- */
+const F=(id,label,inner,hint)=>`<div class="fld"><label for="${id}">${label}</label>${inner}${hint?`<span class="hint">${hint}</span>`:''}</div>`;
+const I=(id,type,val,extra)=>`<input id="${id}" type="${type}" value="${esc(val??'')}" ${extra||''}>`;
+const O=(opts,val,ph)=>(ph?`<option value="">${ph}</option>`:'')+opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${esc(v)}"${val===v?' selected':''}>${esc(l)}</option>`}).join('');
+const v=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):''};
+const errBox=()=>ui.err?`<div class="err" role="alert">${esc(ui.err)}</div>`:'';
+const activeRoles=()=>db.roles.filter(r=>!r.hide);
+function roleChecks(sel,attr){return GROUPS.map((g,gi)=>{const rs=activeRoles().filter(r=>r.g===gi);return rs.length?`<div><div class="lbl" style="margin:.6rem 0 .1rem">${g}</div>${rs.map(r=>`<label class="chk"><input type="checkbox" ${attr} value="${r.id}"${sel.includes(r.id)?' checked':''}><span>${esc(r.n)} <span class="pill ${r.sk?'':'a'}">${r.sk?T('Skilled'):T('Unskilled')}</span></span></label>`).join('')}</div>`:''}).join('')}
+
+/* ---------- public pages ---------- */
+function pubView(r,u,msg){
+  switch(r){
+   case 'home':return homeV(u);
+   case 'about':return `<div class="sec in stack legal"><h1 style="font-size:2rem">About KAZIPAP</h1><p>KAZIPAP is a job placement business in Chuka, Kenya. We connect employers with vetted casual, task-based and in-house permanent workers. Employers pay KAZIPAP and KAZIPAP pays the workers. Registration is free for workers.</p>
+     <h3>Our values</h3><div class="steps3">${[['Trust','We call referees and verify every worker before they are placed.'],['Fairness','Workers pay nothing. Pay is recorded and paid in full.'],['Speed','Kazi papo hapo. Work right away.'],['Transparency','Employers see days worked, invoices and commission clearly.']].map(([a,b])=>`<div class="card lv"><h3>${a}</h3><p class="sm" style="margin-top:.3rem">${b}</p></div>`).join('')}</div>
+     <h3>Founders and team</h3><div class="steps3"><div class="card"><b>Kenneth Munene Kiura</b><p class="muted sm">Founder</p><p class="sm">0745 803 129</p></div><div class="card"><b>James Mugendi Kinyua</b><p class="muted sm">Director</p><p class="sm">0729 578 263</p></div></div>
+     <p class="note">${db.settings.nea?`NEA licence number: <b>${esc(db.settings.nea)}</b>`:'NEA licence number will be shown here once issued.'}</p></div>`;
+   case 'services':return servicesV(u);
+   case 'how':return `<div class="sec in stack"><h1 style="font-size:2rem">How it works</h1>
+     <div class="steps3"><div class="card lv"><h3>For employers</h3><ol class="sm"><li>Join as Employer. We call to confirm your account.</li><li>Request the workers you need.</li><li>We match and assign verified workers.</li><li>Confirm the days worked each week.</li><li>Pay the invoice by M-Pesa.</li></ol></div>
+     <div class="card lv"><h3>For workers</h3><ol class="sm"><li>Join as Employee. It is free.</li><li>We call your referees.</li><li>Once verified, you receive job offers.</li><li>Accept a job and work.</li><li>KAZIPAP pays you by M-Pesa.</li></ol></div></div>
+     <div class="note"><b>Workers pay nothing.</b> Employers pay KAZIPAP the workers' pay plus a ${COMM*100}% commission. KAZIPAP pays the workers.</div>
+     <div class="hero" style="padding:1rem;border-radius:12px"><div class="btns">${ctaBtns()}</div></div></div>`;
+   case 'contact':return contactV();
+   case 'faq':return `<div class="sec in stack"><h1 style="font-size:2rem">Questions</h1>${[
+     ['Do workers pay to register?','No. Registration is free. KAZIPAP never charges workers to register or to be placed in a job. Report anyone asking for money in our name.'],
+     ['What does an employer pay?','The worker\'s pay plus a '+COMM*100+'% KAZIPAP commission. Both appear on the invoice.'],
+     ['Is it safe?','Every worker is verified. We call two referees before a worker can be placed. Employers never see a worker\'s ID number, phone number or home address until the worker is engaged.'],
+     ['How are workers paid?','The employer pays KAZIPAP by M-Pesa. KAZIPAP then pays the worker by M-Pesa.'],
+     ['How long does verification take?','We aim to call referees within a few days. The time depends on how quickly your referees answer.'],
+     ['Who can register as a worker?','Anyone aged 18 or older with a Kenyan phone number, a National ID and two referees.']].map(([q,a])=>`<details class="faq"><summary>${q}</summary><p style="padding-bottom:.8rem">${a}</p></details>`).join('')}</div>`;
+   case 'legal':return legalV();
+   case 'join-employee':return u?`<div class="sec in stack"><p class="note">You are logged in. Log out to register a different worker.</p></div>`:joinW();
+   case 'join-employer':return u?`<div class="sec in stack"><p class="note">You are logged in. Log out to register a different employer.</p></div>`:joinE();
+   case 'login':return loginV(msg);
+   case 'admin':return adminLoginV(msg);
+   case 'thanks':return thanksV();
+  }
+  return homeV(u);
+}
+function ctaBtns(){return `<a class="btn amb big" href="#join-employer">${T('Join as Employer')}</a><a class="btn pri big" href="#join-employee">${T('Join as Employee')}</a>`}
+function homeV(u){
+  const tiles=[['House help','househelp'],['Security guards','guard'],['Shop & salon','shop'],['Petrol & carwash','petrol'],['Bars & kitchens','bartender'],['Construction','mason']];
+  return `<section class="hero gut"><div class="in"><h1>Kazi papo hapo.</h1><p style="font-size:1.1rem">${T('Vetted workers for employers.')}<br>${T('Free registration for workers.')}</p><div class="btns">${ctaBtns()}</div></div></section>
+  <section class="sec gut"><div class="in stack"><h2>${T('What we offer')}</h2><div class="tiles">${tiles.map(([n])=>`<a class="tile" href="#services"><i></i>${n}</a>`).join('')}</div></div></section>
+  <section class="sec gut" style="padding-top:0"><div class="in stack"><h2>${T('How it works')}</h2><div class="steps3"><div class="card"><b>1</b><h3>Join</h3><p class="sm muted">Register free as a worker or sign up as an employer.</p></div><div class="card"><b>2</b><h3>We match</h3><p class="sm muted">We verify workers and match them to your request.</p></div><div class="card"><b>3</b><h3>Work starts</h3><p class="sm muted">Confirm days worked and pay by M-Pesa.</p></div></div></div></section>
+  <section class="sec gut" style="padding-top:0"><div class="in"><div class="strip"><b>${T('Call / WhatsApp')}: 0745 803 129</b><span>Office: Chuka town</span></div></div></section>`;
+}
+function servicesV(u){
+  const emp=u?.role==='employer';
+  return `<div class="sec in stack"><h1 style="font-size:2rem">${T('Services')}</h1><p class="muted">Two ways to hire. <b>Job-based labour</b> is daily or task work. An <b>in-house permanent worker</b> is for example a house help or a guard.</p>
+  ${GROUPS.map((g,gi)=>{const rs=activeRoles().filter(r=>r.g===gi);return rs.length?`<h2>${g}</h2><div class="rolegrid">${rs.map(r=>`<div class="card stack" style="gap:.4rem"><div class="row sp"><h3>${esc(r.n)}</h3><span class="pill ${r.sk?'':'a'}">${r.sk?T('Skilled'):T('Unskilled')}</span></div><p class="sm muted">${esc(r.d)}</p><button class="btn s pri" data-act="reqrole" data-id="${r.id}">${T('Request this')}</button></div>`).join('')}</div>`:''}).join('')}</div>`;
+}
+function contactV(){
+  const s=db.settings,map=s.maps||'https://www.google.com/maps/search/?api=1&query=Chuka+Kenya';
+  return `<div class="sec in stack"><h1 style="font-size:2rem">Contact us</h1><div class="g2"><div class="card stack"><h3>Call or WhatsApp</h3>
+   <p><b>0745 803 129</b> Kenneth<br><b>0729 578 263</b> James</p><a class="btn amb" href="https://wa.me/${WA}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+   <p class="sm">Email: ${s.email?esc(s.email):'<span class="muted">to be added</span>'}<br>Hours: ${s.hours?esc(s.hours):'<span class="muted">to be added</span>'}<br>Office: Chuka town, Kenya. ${s.address?esc(s.address):'<span class="muted">Building and street to be added.</span>'}</p>
+   <div class="card lv"><b>Office map</b><p class="sm muted">${s.maps?'Our office pin is on Google Maps.':'The exact pin will be added once we receive it.'}</p><a class="btn s" href="${esc(map)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></div></div>
+   <form id="contactForm" class="card stack" novalidate><h3>Send a message</h3>${F('c-name','Your name',I('c-name','text','','autocomplete="name"'))}${F('c-phone','Phone',I('c-phone','tel','','autocomplete="tel"'))}${F('c-msg','Message','<textarea id="c-msg"></textarea>')}${errBox()}<button class="btn pri" type="submit">Send message</button></form></div></div>`;
+}
+const AGREEMENT=[
+ 'KAZIPAP supplies vetted workers to the Employer on request. KAZIPAP does not guarantee that a worker will be available for every request.',
+ 'The Employer pays KAZIPAP the agreed pay for each worker plus a '+COMM*100+'% commission. KAZIPAP pays the workers.',
+ 'The Employer confirms days worked each week in the platform. Invoices are based on confirmed days.',
+ 'Invoices are paid by M-Pesa. Unpaid commission is carried forward to the next invoice.',
+ 'The Employer will not ask a worker to work unsafe hours or in unsafe conditions, and will provide any agreed meals, tools or housing.',
+ 'The Employer will not hire a KAZIPAP worker directly to avoid the commission during the period of the placement.',
+ 'Worker contact details are shared only for a worker who has been engaged, and only for that job. The Employer will not misuse them.'];
+function legalV(){
+  return `<div class="sec in stack legal"><h1 style="font-size:2rem">Legal</h1><p class="note">Draft text for the owners and a lawyer to review before launch.</p>
+  <h2 id="privacy">Privacy policy</h2><p>We follow the Data Protection Act, 2019. We collect a worker's name, ID number, date of birth, contact details, work history, referees and optional photos to verify and place workers. We record the date and time of consent. We share a worker's contact details with an employer only after the worker is engaged. Employers see only a first name and initial, role, experience and general area before that.</p>
+  <p>You can ask to see, correct or delete your data by calling 0745 803 129. We plan to register with the Office of the Data Protection Commissioner.</p>
+  <h2>Terms of use</h2><p>Workers must be 18 or older. Registration is free for workers. Anyone asking a worker for money in our name should be reported. Information you give must be true. We may suspend an account that breaks these terms.</p>
+  <h2>Employer Service Agreement</h2><ol>${AGREEMENT.map(a=>`<li>${a}</li>`).join('')}</ol></div>`;
+}
+
+/* ---------- worker registration (4 steps) ---------- */
+const MAX_IMG=200*1024;
+function newWD(){return {name:'',idNo:'',dob:'',gender:'',phone:'',alt:'',langs:'',edu:'',ward:'',landmark:'',elder:'',elderPhone:'',roles:[],eng:[],skills:'',years:'',pastWork:'',pastEmployer:'',pastEmployerPhone:'',lic:[],pay:'',avail:'',
+  refs:[{name:'',rel:'',phone:'',village:''},{name:'',rel:'',phone:'',village:''}],photo:null,idPhoto:null,c1:false,c2:false,c3:false,c4:false,sign:''}}
+function joinW(){
+  if(!ui.wd)ui.wd=newWD();
+  const d=ui.wd,s=ui.step,names=['Your details','Work you want','Skills and availability','Referees and consent'];
+  const t=(k,l,type,extra,hint)=>F('f-'+k,l,I('f-'+k,type||'text',d[k],`data-f="${k}" ${extra||''}`),hint);
+  let b='';
+  if(s===0)b=`${t('name','Full name (as on ID)','text','autocomplete="name"')}${t('idNo','National ID number','text','inputmode="numeric"')}
+    <div class="g2">${t('dob','Date of birth','date','','You must be 18 or older.')}${F('f-gender','Gender',`<select id="f-gender" data-f="gender">${O(['Female','Male','Other'],d.gender,'Choose')}</select>`)}</div>
+    <div class="g2">${t('phone','Phone (M-Pesa)','tel','inputmode="tel" placeholder="07__ ___ ___"')}${t('alt','Alternative phone (optional)','tel')}</div>
+    ${t('langs','Languages you speak')}${F('f-edu','Education',`<select id="f-edu" data-f="edu">${O(['Primary','Secondary','Certificate or diploma','Degree','None'],d.edu,'Choose')}</select>`)}
+    <div class="g2">${t('ward','Village / ward')}${t('landmark','Nearest landmark')}</div><div class="g2">${t('elder','Assistant chief or village elder')}${t('elderPhone','Elder phone','tel')}</div>`;
+  if(s===1)b=`<div><div class="lbl">Tick all that apply</div>${roleChecks(d.roles,'data-arr="roles"')}</div>
+    <div><div class="lbl">Engagement you accept</div>${[['daily','Daily / casual'],['monthly','Long-term (monthly)'],['livein','Live-in is OK']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-arr="eng" value="${k}"${d.eng.includes(k)?' checked':''}><span>${l}</span></label>`).join('')}</div>`;
+  if(s===2)b=`${t('skills','Skills / trades')}<div class="g2">${t('years','Years of experience','number','min="0" max="60"')}${t('pay','Expected pay per day (KES)','number','min="0" step="50"')}</div>
+    ${F('f-pastWork','Past work','<textarea id="f-pastWork" data-f="pastWork">'+esc(d.pastWork)+'</textarea>')}<div class="g2">${t('pastEmployer','Past employer (optional)')}${t('pastEmployerPhone','Past employer phone','tel')}</div>
+    <div><div class="lbl">Licences</div>${['Driving licence','PSV badge'].map(k=>`<label class="chk"><input type="checkbox" data-arr="lic" value="${k}"${d.lic.includes(k)?' checked':''}><span>${k}</span></label>`).join('')}</div>${t('avail','Available from, days and times','text','placeholder="Mon to Sat, from 7am"')}`;
+  if(s===3)b=`<h3>2 referees</h3>${d.refs.map((x,i)=>`<div class="card stack"><b>Referee ${i+1}</b><div class="g2">${F('r'+i+'n','Name',I('r'+i+'n','text',x.name,`data-r="${i}" data-k="name"`))}${F('r'+i+'r','Relationship',I('r'+i+'r','text',x.rel,`data-r="${i}" data-k="rel"`))}</div><div class="g2">${F('r'+i+'p','Phone',I('r'+i+'p','tel',x.phone,`data-r="${i}" data-k="phone"`))}${F('r'+i+'v','Village',I('r'+i+'v','text',x.village,`data-r="${i}" data-k="village"`))}</div></div>`).join('')}
+    ${upl('photo','Passport photo (optional)',d.photo)}${upl('idPhoto','ID photo (optional)',d.idPhoto)}
+    ${[['c1','I confirm the details are true.'],['c2','I consent to KAZIPAP keeping and sharing my data for job matching (Data Protection Act, 2019).'],['c3','I understand registration is FREE.'],['c4','I am 18 or older.']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-f="${k}"${d[k]?' checked':''}><span>${l}</span></label>`).join('')}
+    ${t('sign','Type your full name as your signature')}`;
+  return `<div class="sec in stack" style="max-width:640px"><h1 style="font-size:1.6rem">${T('Join as Employee')}</h1><p class="note"><b>Registration is FREE.</b> KAZIPAP never charges workers to register or to be placed in a job.</p>
+   <div><div class="row sp"><b class="muted">Step ${s+1} of 4</b><b style="color:var(--purple)">${T(names[s])}</b></div><div class="prog" role="progressbar" aria-valuenow="${(s+1)*25}" aria-valuemin="0" aria-valuemax="100"><i style="width:${(s+1)*25}%"></i></div></div>
+   <div class="stack">${b}${errBox()}</div><div class="row sp">${s?`<button class="btn" data-act="wback">${T('Back')}</button>`:'<span></span>'}${s<3?`<button class="btn pri" data-act="wnext">${T('Next')}</button>`:`<button class="btn amb" data-act="wsubmit">${T('Submit registration')}</button>`}</div></div>`;
+}
+function upl(k,l,val){return `<div class="fld"><span class="lbl">${l}</span><label class="btn s" style="align-self:flex-start"><input type="file" accept="image/jpeg,image/png,image/webp" data-up="${k}" style="position:absolute;opacity:0;width:1px;height:1px">Choose photo</label>${val?`<div class="row"><img src="${val}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><button class="btn s" data-act="rmup" data-k="${k}">Remove</button></div>`:''}<span class="hint">Photos are shrunk to about ${kb(MAX_IMG)}.</span></div>`}
+function dataSize(d){return Math.round((d.length-d.indexOf(',')-1)*3/4)}
+async function compress(file){
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  let max=900,q=.7,out;
+  for(let k=0;k<5;k++){const sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(dataSize(out)<=MAX_IMG)break;max*=.8;q=Math.max(.4,q-.08)}
+  URL.revokeObjectURL(url);return out;
+}
+function wValidate(s,d){
+  if(s===0){
+    if(d.name.trim().split(/\s+/).filter(Boolean).length<2)return 'Enter your full name as on your ID, at least two names.';
+    if(!/^\d{7,8}$/.test(d.idNo.trim()))return 'Enter your National ID number, 7 or 8 digits.';
+    if(!d.dob)return 'Enter your date of birth.';if(isNaN(age(d.dob)))return 'Enter a valid date of birth.';if(age(d.dob)<18)return 'You must be 18 or older to register.';
+    if(!d.gender)return 'Choose your gender.';if(!normPhone(d.phone))return 'Enter a Kenyan mobile number such as 0712 345 678.';
+    if(d.alt.trim()&&!normPhone(d.alt))return 'The alternative phone is not a valid Kenyan number.';
+    if(!d.langs.trim())return 'Enter the languages you speak.';if(!d.edu)return 'Choose your education level.';if(!d.ward.trim())return 'Enter your village or ward.';
+    if(!d.elder.trim()||!normPhone(d.elderPhone))return 'Enter your assistant chief or village elder and a valid phone number.';
+  }
+  if(s===1){if(!d.roles.length)return 'Tick at least one kind of work.';if(!d.eng.length)return 'Tick at least one engagement type.'}
+  if(s===2){if(!d.skills.trim())return 'Enter your skills or trades.';const y=Number(d.years);if(d.years===''||isNaN(y)||y<0||y>60)return 'Enter your years of experience, 0 to 60.';
+    if(d.pay===''||isNaN(Number(d.pay))||Number(d.pay)<0)return 'Enter the pay per day you expect.';if(!d.avail.trim())return 'Tell us when you are available.';
+    if(d.pastEmployerPhone.trim()&&!normPhone(d.pastEmployerPhone))return 'The past employer phone is not a valid Kenyan number.'}
+  if(s===3){
+    for(let i=0;i<2;i++){const r=d.refs[i];if(!r.name.trim()||!r.rel.trim()||!r.village.trim())return `Fill in all details for referee ${i+1}.`;if(!normPhone(r.phone))return `Referee ${i+1} needs a valid Kenyan phone number.`}
+    if(normPhone(d.refs[0].phone)===normPhone(d.refs[1].phone))return 'The two referees must have different phone numbers.';
+    if(normPhone(d.refs[0].phone)===normPhone(d.phone)||normPhone(d.refs[1].phone)===normPhone(d.phone))return 'A referee cannot use your own phone number.';
+    if(!(d.c1&&d.c2&&d.c3&&d.c4))return 'Tick all four boxes to continue.';if(d.sign.trim().length<3)return 'Type your full name as your signature.'}
+  return '';
+}
+function thanksV(){
+  const n=ui.thanks;if(!n)return `<div class="sec in stack"><p>Nothing to show here.</p><a class="btn pri" href="#home">Home</a></div>`;
+  return `<div class="sec in stack" style="max-width:560px"><div class="ok" style="font-size:1.1rem">${esc(n.msg)}</div><div class="card stack"><b>What happens next</b><p class="sm">${esc(n.next)}</p><p class="sm muted">A message has been recorded for ${esc(phoneFmt(n.phone))}.</p></div><a class="btn pri" href="#login">${T('Log in')}</a></div>`;
+}
+
+/* ---------- employer sign-up ---------- */
+function joinE(){
+  const sel=ui.ed?.roles||[];
+  return `<div class="sec in stack" style="max-width:640px"><h1 style="font-size:1.6rem">${T('Join as Employer')}</h1><p class="note">After sign-up your account shows <b>Pending approval</b> until we call to confirm. Only approved employers can request workers.</p>
+  <form id="empForm" class="stack" novalidate><h3>About you</h3>${F('x-type','Employer type',`<select id="x-type">${O(['Individual','Business','Institution','Contractor'],'','Choose')}</select>`)}
+  ${F('x-name','Name or business name',I('x-name','text','','autocomplete="organization"'))}${F('x-idno','ID number, KRA PIN or business registration number',I('x-idno','text',''))}
+  <h3>Contact</h3>${F('x-contact','Contact person',I('x-contact','text','','autocomplete="name"'))}<div class="g2">${F('x-phone','Phone',I('x-phone','tel','','inputmode="tel"'))}${F('x-email','Email',I('x-email','email','','autocomplete="email"'))}</div>
+  ${F('x-addr','Physical address',I('x-addr','text',''))}${F('x-pin','Map pin link (optional)',I('x-pin','text','','placeholder="Paste a Google Maps link"'))}${F('x-pass','Password (optional, to log in with email)',I('x-pass','password','','autocomplete="new-password"'),'At least 8 characters. You can always log in with a phone code instead.')}
+  <h3>What you need</h3><div><div class="lbl">Types of workers needed</div>${roleChecks([],'data-xr')}</div>
+  <div class="fld"><span class="lbl">Engagement</span><div class="seg">${['Job-based labour','In-house permanent workers','Both'].map((k,i)=>`<label><input type="radio" name="x-eng" value="${k}"${i===2?' checked':''}><span>${k}</span></label>`).join('')}</div></div>
+  <h3>Agreement</h3><details class="faq"><summary>Read the Employer Service Agreement</summary><ol class="sm">${AGREEMENT.map(a=>`<li>${a}</li>`).join('')}</ol></details>
+  <label class="chk"><input id="x-ok" type="checkbox"><span>I accept the Terms and the Employer Service Agreement.</span></label>${F('x-sign','Type your name as your signature',I('x-sign','text',''),'Today\'s date and time are recorded automatically.')}
+  ${errBox()}<button class="btn amb big" type="submit">Create employer account</button></form></div>`;
+}
+async function submitEmp(){
+  const e=(m)=>{ui.err=m;render()};
+  const type=v('x-type'),name=v('x-name'),idno=v('x-idno'),contact=v('x-contact'),phone=normPhone(v('x-phone')),email=v('x-email').toLowerCase(),addr=v('x-addr'),pass=document.getElementById('x-pass').value;
+  const roles=[...document.querySelectorAll('[data-xr]:checked')].map(x=>x.value),eng=(document.querySelector('[name=x-eng]:checked')||{}).value||'Both';
+  if(!type)return e('Choose the employer type.');if(name.length<2)return e('Enter your name or business name.');if(idno.length<5)return e('Enter your ID number, KRA PIN or business registration number.');
+  if(contact.length<2)return e('Enter the contact person.');if(!phone)return e('Enter a valid Kenyan phone number.');if(email&&!/^\S+@\S+\.\S+$/.test(email))return e('Enter a valid email or leave it empty.');
+  if(addr.length<3)return e('Enter your physical address.');if(pass&&pass.length<8)return e('Use a password of at least 8 characters, or leave it empty.');if(pass&&!email)return e('Enter an email to use a password.');
+  if(!roles.length)return e('Tick at least one type of worker you need.');if(!v('x-ok'))return e('Tick the box to accept the Terms and the agreement.');if(v('x-sign').length<3)return e('Type your name as your signature.');
+  if(!trySubmit('employer-register',async()=>{
+    try{
+      await api('/employers/register',{method:'POST',auth:false,body:{type,name,idno,contact,phone,email:email||null,address:addr,pin:v('x-pin'),password:pass||null,roles,engage:eng,agree:true,sign:v('x-sign')}});
+      ui.err='';ui.thanks={msg:`Thank you ${contact}! Your employer account is pending approval.`,next:'We will call you to confirm your details. When approved you can request workers.',phone};
+      go('thanks');
+    }catch(err){ui.err=err.message;render()}
+  })){}
+}
+
+/* ---------- login ---------- */
+function loginV(msg){
+  const L=ui.login,otp=L.step===1;
+  return `<div class="sec in stack" style="max-width:480px"><h1 style="font-size:1.6rem">${T('Log in')}</h1>${msg?`<div class="note">${esc(msg)}</div>`:''}
+  <div class="seg"><label><input type="radio" name="lm" value="phone"${L.mode==='phone'?' checked':''} data-act="lmode"><span>Phone and code</span></label><label><input type="radio" name="lm" value="email"${L.mode==='email'?' checked':''} data-act="lmode"><span>Email and password</span></label></div>
+  <form id="loginForm" class="stack" novalidate>${L.mode==='phone'?
+   `${F('l-phone',T('Phone number'),I('l-phone','tel',L.phone,'inputmode="tel" autocomplete="tel"'+(otp?' readonly':'')),'Workers and employers log in with a code sent by SMS.')}${otp?F('l-code','6-digit code',I('l-code','text','','inputmode="numeric" maxlength="6" autocomplete="one-time-code"'))+(L.devCode?`<div class="note">No SMS provider is configured in this environment. Use code <b>${esc(L.devCode)}</b>.</div>`:''):''}`:
+   `${F('l-email','Email',I('l-email','email',L.email,'autocomplete="email"'))}${F('l-pass','Password',I('l-pass','password','','autocomplete="current-password"'))}<p class="hint">For employers and staff who set a password.</p>`}
+  ${errBox()}<button class="btn pri big" type="submit">${L.mode==='phone'&&!otp?T('Send code'):T('Log in')}</button></form>
+  <p class="sm">New here? <a href="#join-employee">${T('Join as Employee')}</a> or <a href="#join-employer">${T('Join as Employer')}</a>.</p></div>`;
+}
+async function finishLogin(result){
+  setToken(result.access_token);
+  if(result.refresh_token) setRefreshToken(result.refresh_token);
+  try{await refresh()}
+  catch(err){setToken(null);setRefreshToken(null);throw err}
+  ui.err='';ui.login={mode:'phone',step:0,phone:'',email:'',devCode:''};ui.adm={email:''};ui.wd=null;ui.step=0;
+  go(homeOf(result.user));scrollTo(0,0);
+}
+async function loginSubmit(){
+  if(!trySubmit('login',async()=>{
+    const L=ui.login;
+    if(L.mode==='phone'){
+      const p=normPhone(v('l-phone'));
+      if(!p){ui.err='Enter a valid Kenyan phone number.';return render()}
+      if(L.step===0){
+        const r=await api('/auth/otp/request',{method:'POST',auth:false,body:{phone:p}});
+        L.phone=p;L.step=1;L.devCode=r&&r.dev_code?r.dev_code:'';ui.err='';return render();
+      }
+      const r=await api('/auth/otp/verify',{method:'POST',auth:false,body:{phone:L.phone,code:v('l-code')}});
+      return await finishLogin(r);
+    }
+    const email=v('l-email').toLowerCase(),password=document.getElementById('l-pass').value;
+    L.email=email;
+    const r=await api('/auth/login',{method:'POST',auth:false,body:{email,password}});
+    await finishLogin(r);
+  })){}
+}
+function adminLoginV(msg){
+  const A=ui.adm;
+  return `<div class="sec in stack" style="max-width:480px"><h1 style="font-size:1.6rem">Staff login</h1>${msg?`<div class="note">${esc(msg)}</div>`:''}
+  <form id="adminForm" class="stack" novalidate>${F('s-email','Email',I('s-email','email',A.email,'autocomplete="username"'))}${F('s-pass','Password',I('s-pass','password','','autocomplete="current-password"'))}
+  ${errBox()}<button class="btn pri big" type="submit">Log in</button></form>
+  <p class="sm muted">Staff accounts are created by KAZIPAP. Workers and employers use <a href="#login">the normal login</a>.</p></div>`;
+}
+async function adminSubmit(){
+  if(!trySubmit('admin-login',async()=>{
+    const email=v('s-email').toLowerCase(),password=document.getElementById('s-pass').value;
+    const r=await api('/auth/login',{method:'POST',auth:false,body:{email,password}});
+    if(r.user.role!=='staff'&&r.user.role!=='founder'){ui.err='Use the normal login for worker and employer accounts.';return render()}
+    ui.adm.email=email;
+    await finishLogin(r);
+  })){}
+}
+/* ---------- worker area ---------- */
+const jobsOf=wid=>db.requests.flatMap(r=>r.assigned.filter(a=>a.wid===wid).map(a=>({r,a})));
+function payoutsOf(wid){
+  return db.invoices.flatMap(i=>i.lines.filter(l=>l.wid===wid).map(l=>({i,l,rec:db.payouts[i.id+'|'+wid],ready:i.labourPaid!==undefined?i.labourPaid:invCalc(i).labourPaid})));
+}
+function offerCard(r,a,btns){
+  const e=eById(r.empId);
+  return `<div class="item" style="background:var(--cream);border-color:var(--amber)"><div class="l"><b>${esc(rName(r.roleId))}: ${esc(r.duration||'')}</b><div class="sm muted">${kes(a.rate)} per ${r.unit==='month'?'month':'day'} | ${esc(r.location)}<br>Starts ${fmtD(r.start)}${e?' | '+esc(e.name):''}</div></div>${btns}</div>`;
+}
+function wView(r,u){
+  const w=myW(u);if(!w)return '<div class="err">Your registration could not be found. Please call us.</div>';
+  const first=w.name.split(' ')[0],jobs=jobsOf(w.id),offers=jobs.filter(j=>j.a.status==='offered');
+  if(r==='w-home'){
+    const st=w.status,on=n=>({submitted:1,referees:2,verified:3}[st]||1)>=n;
+    const last=payoutsOf(w.id).filter(x=>x.rec).sort((a,b)=>b.rec.at-a.rec.at)[0];
+    return `<h2>Hello, ${esc(first)}</h2>
+    <div class="card lv stack"><h3>${T('My registration')}</h3>${st==='rejected'?`<div class="err">Your registration was not approved. Call 0745 803 129 to find out why.</div>`:`<div class="tl"><div class="on">${T('Submitted')}</div><div class="${on(2)?'on':'off'}">${T('Referees called')}</div><div class="${on(3)?'on':'off'}">${T('Verified')}</div></div>`}
+    ${st==='verified'?'<p class="sm muted">You are verified. We will send you job offers that match your skills.</p>':'<p class="sm muted">We will call your referees and contact you when a job matches your skills. Registration is FREE.</p>'}</div>
+    <h3 style="margin-top:.4rem">${T('Job offers')}</h3>${offers.length?offers.map(({r,a})=>offerCard(r,a,`<div class="row"><button class="btn s pri" data-act="offer" data-r="${r.id}" data-w="${w.id}" data-v="accepted">${T('Accept')}</button><button class="btn s" data-act="offer" data-r="${r.id}" data-w="${w.id}" data-v="declined">${T('Decline')}</button></div>`)).join(''):'<p class="muted">No offers right now.</p>'}
+    <h3>${T('Payments')}</h3><div class="card lv">${last?`<b>Last payout: ${kes(last.l.amount)} (M-Pesa)</b><div class="sm muted">${esc(wkLabel(last.i.week))}, code ${esc(last.rec.code)}</div>`:'<span class="muted">No payouts yet.</span>'}</div>`;
+  }
+  if(r==='w-jobs'){
+    const act=jobs.filter(j=>j.a.status==='accepted'),old=jobs.filter(j=>j.a.status==='declined');
+    return `<h2>${T('Jobs')}</h2><h3>${T('Job offers')}</h3>${offers.length?offers.map(({r,a})=>offerCard(r,a,`<div class="row"><button class="btn s pri" data-act="offer" data-r="${r.id}" data-w="${w.id}" data-v="accepted">${T('Accept')}</button><button class="btn s" data-act="offer" data-r="${r.id}" data-w="${w.id}" data-v="declined">${T('Decline')}</button></div>`)).join(''):'<p class="muted">No offers right now.</p>'}
+    <h3>My jobs</h3>${act.length?act.map(({r,a})=>offerCard(r,a,`<span class="pill g">Accepted</span>`)).join(''):'<p class="muted">No accepted jobs yet.</p>'}
+    ${old.length?`<h3>Declined</h3>${old.map(({r,a})=>offerCard(r,a,`<span class="pill">Declined</span>`)).join('')}`:''}`;
+  }
+  if(r==='w-pay'){
+    const ps=payoutsOf(w.id).sort((a,b)=>b.i.at-a.i.at);
+    return `<h2>${T('Payments')}</h2>${ps.length?ps.map(({i,l,rec,ready})=>`<div class="item"><div class="l"><b>${esc(wkLabel(i.week))}</b><div class="sm muted">${l.days?l.days+' days at '+kes(l.rate):'Monthly pay'}</div></div><div style="text-align:right"><b class="mono">${kes(l.amount)}</b><br>${rec?`<span class="pill g">Paid ${esc(rec.code)}</span>`:ready?'<span class="pill a">Payout being prepared</span>':'<span class="pill">Waiting for employer</span>'}</div></div>`).join(''):'<p class="muted">Your pay will appear here after you work.</p>'}`;
+  }
+  if(r==='w-profile')return `<h2>${T('Profile')}</h2><div class="card lv stack"><div class="lbl">Locked details</div><div>${esc(w.name)}<br><span class="muted sm">ID ${esc(w.idNo.replace(/.(?=.{3})/g,'*'))}</span></div><p class="hint">To change your name or ID number, call 0745 803 129. These need an admin.</p></div>
+    <form id="profForm" class="stack" novalidate>${F('p-phone','Phone (M-Pesa)',I('p-phone','tel',w.phone))}${F('p-skills','Skills / trades',I('p-skills','text',w.skills))}${F('p-avail','Availability',I('p-avail','text',w.avail))}${errBox()}<button class="btn pri" type="submit">Save changes</button></form>`;
+  return '';
+}
+
+/* ---------- employer area ---------- */
+function eStat(u){
+  const e=myE(u),reqs=db.requests.filter(r=>r.empId===e.id),invs=db.invoices.filter(i=>i.empId===e.id);
+  return {e,reqs,invs,onSite:reqs.filter(r=>r.status!=='closed').reduce((n,r)=>n+r.assigned.filter(a=>a.status==='accepted').length,0),open:reqs.filter(r=>r.status==='open').length,due:invs.reduce((s,i)=>s+invCalc(i).due,0)};
+}
+function pendingBanner(e){return e.status==='approved'?'':e.status==='rejected'?`<div class="err">Your account was not approved. Call 0745 803 129.</div>`:`<div class="note"><b>Pending approval.</b> We will call you to confirm your account. You can request workers once it is approved.</div>`}
+function weekRows(e,wk){
+  const rs=db.requests.filter(r=>r.empId===e.id&&r.status!=='closed'&&r.assigned.some(a=>a.status==='accepted'));
+  if(!rs.length)return '<p class="muted">No workers are assigned yet. When KAZIPAP assigns workers, they appear here.</p>';
+  return rs.map(r=>`<div class="stack" style="gap:.5rem"><div><b>${esc(rName(r.roleId))}</b> <span class="muted sm">${esc(r.location)}</span></div>${r.assigned.filter(a=>a.status==='accepted').map(a=>{
+    const w=wById(a.wid),k=attKey(r.id,a.wid,wk),x=db.att[k]||{days:[0,0,0,0,0,0],confirmed:false};
+    return `<div class="item"><div class="l"><b>${esc(w?initName(w):'')}</b><div class="sm muted">${w&&w.roles.some(id=>role(id)?.sk)?T('Skilled'):T('Unskilled')} | ${esc(w?.phone?phoneFmt(w.phone):'')}</div></div>
+      <div class="days">${DAYS.map((d,i)=>`<label>${d}<input type="checkbox" data-att="${esc(k)}" data-d="${i}"${x.days[i]?' checked':''}${x.confirmed?' disabled':''}></label>`).join('')}</div>
+      ${x.confirmed?`<span class="pill g">${T('Confirmed')}</span>`:`<button class="btn s pri" data-act="confirm" data-k="${esc(k)}">${T('Confirm days')}</button>`}</div>`}).join('')}</div>`).join('');
+}
+function invCard(i,emp){
+  const c=invCalc(i),open=ui.openInv===i.id,e=eById(i.empId);
+  return `<div class="item inv" style="align-items:flex-start"><div class="l stack" style="gap:.4rem"><div><b>${esc(i.id)}</b> ${esc(wkLabel(i.week))}${emp?'':` <span class="muted sm">${esc(e?.name||'')}</span>`}</div>
+   <div class="sm">Labour: <b>${c.labourPaid?'PAID':'UNPAID'}</b> | Commission: <b>${c.commDue?kes(c.commDue)+' due':'PAID'}</b> | <span class="pill ${c.status==='Paid'?'g':'a'}">${c.status}</span></div>
+   <div class="row"><button class="btn s" data-act="openinv" data-id="${i.id}">${open?'Hide':'View'} invoice</button>${emp&&c.due>0?`<button class="btn s pri" data-act="paybox" data-id="${i.id}">${T('Pay by M-Pesa')}</button>`:''}</div>
+   ${emp&&ui.payOpen===i.id?`<div class="note sm"><b>Pay ${kes(c.due)} by M-Pesa</b><br>${db.settings.till?'Till / Paybill: <b>'+esc(db.settings.till)+'</b>':'M-Pesa Till / Paybill: <b>to be added by KAZIPAP</b>'}<br>Account: <b>${esc(i.id)}</b><br>In the live site, an M-Pesa prompt (STK Push) appears on your phone. We record your payment and send you a message.</div>`:''}
+   ${open?`<div class="tw" style="width:100%"><table><thead><tr><th>Worker</th><th class="n">Days</th><th class="n">Rate</th><th class="n">Pay</th></tr></thead><tbody>${i.lines.map(l=>{const w=wById(l.wid);return `<tr><td>${esc(w?initName(w):l.name)}</td><td class="n">${l.days||'-'}</td><td class="n">${l.rate}</td><td class="n">${l.amount.toLocaleString('en-KE')}</td></tr>`}).join('')}
+     <tr><td colspan="3">Labour</td><td class="n">${i.labour.toLocaleString('en-KE')}</td></tr><tr><td colspan="3">KAZIPAP commission (${COMM*100}%)</td><td class="n">${i.commission.toLocaleString('en-KE')}</td></tr><tr><td colspan="3">Paid so far</td><td class="n">${c.paid.toLocaleString('en-KE')}</td></tr><tr><th colspan="3">Balance due</th><th class="n">${c.due.toLocaleString('en-KE')}</th></tr></tbody></table></div>
+     ${i.payments.length?`<div class="sm muted">${i.payments.map(p=>`${fmtD(p.at)}: ${kes(p.amount)} (${esc(p.code)})`).join('<br>')}</div>`:''}<p class="hint">PDF download is added when the server is connected.</p>`:''}</div></div>`;
+}
+function eView(r,u){
+  const {e,reqs,invs,onSite,open,due}=eStat(u),ok=e.status==='approved';
+  if(r==='e-home'){
+    const wk=monday(new Date()),rows=reqs.filter(q=>q.status!=='closed').flatMap(q=>q.assigned.filter(a=>a.status==='accepted').map(a=>({q,a}))).slice(0,3);
+    return `<h2>Hello, ${esc(e.name)}</h2>${pendingBanner(e)}
+    <div class="cards3"><div class="stat"><b>${onSite}</b><span>${T('Workers on site')}</span></div><div class="stat"><b>${open}</b><span>${T('Open requests')}</span></div><div class="stat"><b>${kes(due)}</b><span>${T('Amount due')}</span></div></div>
+    <a class="btn amb big" href="#e-request">+ ${T('Request workers')}</a>
+    <h3>This week's workers</h3>${rows.length?rows.map(({q,a})=>{const w=wById(a.wid),x=db.att[attKey(q.id,a.wid,wk)];return `<div class="item"><div class="l"><b>${esc(w?initName(w):'')}</b><div class="sm muted">${w&&w.roles.some(id=>role(id)?.sk)?T('Skilled'):T('Unskilled')} | ${esc(rName(q.roleId))}</div></div>${x?.confirmed?`<span class="pill g">${T('Confirmed')}</span>`:`<a class="btn s pri" href="#e-workers">${T('Confirm days')}</a>`}</div>`}).join(''):'<p class="muted">No workers assigned yet.</p>'}
+    <h3>${T('Invoices')}</h3>${invs.length?invs.slice(-2).reverse().map(i=>invCard(i,true)).join(''):'<p class="muted">No invoices yet.</p>'}`;
+  }
+  if(r==='e-request'){
+    const d=ui.preRole,sel=d||'';
+    return `<h2>${T('Request workers')}</h2>${pendingBanner(e)}
+    <form id="reqForm" class="stack" novalidate><fieldset style="border:0;padding:0;margin:0" ${ok?'':'disabled'} class="stack">
+    <div class="fld"><span class="lbl">Type of service</span><div class="seg">${['Job-based labour','In-house permanent'].map((k,i)=>`<label><input type="radio" name="q-svc" value="${k}"${i===0?' checked':''}><span>${k}</span></label>`).join('')}</div></div>
+    ${F('q-role','Role (from catalogue)',`<select id="q-role">${activeRoles().map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(x.n)} (${x.sk?'Skilled':'Unskilled'})</option>`).join('')}</select>`)}
+    <div class="g2">${F('q-sk','Skilled workers needed',I('q-sk','number','1','min="0" max="200"'))}${F('q-un','Unskilled workers needed',I('q-un','number','0','min="0" max="200"'))}</div>
+    ${F('q-loc','Work location',I('q-loc','text','','placeholder="Site name or town"'))}
+    <div class="g2">${F('q-start','Start date',I('q-start','date',''))}${F('q-dur','Duration',I('q-dur','text','','placeholder="e.g. 5 days or long term"'))}</div>
+    <div class="g2">${F('q-pay','Pay (KES)',I('q-pay','number','','min="0" placeholder="e.g. 1000"'))}${F('q-unit','Per',`<select id="q-unit">${O([['day','Day'],['month','Month']],'day')}</select>`)}</div>
+    ${F('q-notes','Notes (tools, meals, housing)','<textarea id="q-notes"></textarea>')}${errBox()}<button class="btn pri big" type="submit">Submit request</button><p class="hint" style="text-align:center">KAZIPAP will confirm your request and the price.</p></fieldset></form>
+    <h3>My requests</h3>${reqs.length?[...reqs].reverse().map(q=>`<div class="item"><div class="l"><b>${esc(rName(q.roleId))}</b> <span class="muted sm">${q.skilledN} skilled, ${q.unskilledN} unskilled</span><div class="sm muted">${esc(q.location)} | from ${fmtD(q.start)}</div></div><span class="pill ${q.status==='open'?'a':'g'}">${q.status==='open'?'Open':q.status==='matched'?'Workers assigned':'Closed'}</span></div>`).join(''):'<p class="muted">No requests yet.</p>'}`;
+  }
+  if(r==='e-workers'){
+    const wk=ui.ewk||monday(new Date()),cw=monday(new Date());
+    const seg=`<div class="seg"><label><input type="radio" name="ew" value="week" data-act="ewtab"${ui.ew==='week'?' checked':''}><span>My workers</span></label><label><input type="radio" name="ew" value="avail" data-act="ewtab"${ui.ew==='avail'?' checked':''}><span>Available workers</span></label></div>`;
+    if(ui.ew==='avail'){
+      const rid=ui.avRole,list=db.workers.filter(w=>w.status==='verified'&&(!rid||w.roles.includes(rid))).sort((a,b)=>b.years-a.years);
+      return `<h2>${T('Workers')}</h2>${seg}<div class="note sm">For privacy, ID numbers, phone numbers and home addresses are never shown here. KAZIPAP shares contact details only for a worker who has been engaged.</div>
+      ${F('av-role','Role',`<select id="av-role">${O(activeRoles().map(x=>[x.id,x.n]),rid,'All roles')}</select>`)}
+      ${list.length?list.map(w=>`<div class="item"><div class="l"><b>${esc(initName(w))}</b> <span class="pill g">${T('Verified')}</span><div class="sm muted">${w.roles.slice(0,2).map(rName).map(esc).join(', ')} | ${w.years} years | ${esc(w.ward)}</div></div><span class="pill ${w.roles.some(id=>role(id)?.sk)?'':'a'}">${w.roles.some(id=>role(id)?.sk)?T('Skilled'):T('Unskilled')}</span></div>`).join(''):'<p class="muted">No verified workers in that role yet.</p>'}
+      <a class="btn amb" href="#e-request">${T('Request workers')}</a>`;
+    }
+    return `<h2>${T('Workers')}</h2>${seg}<div class="row sp"><button class="btn s" data-act="ewk" data-n="-7">Previous week</button><b>${esc(wkLabel(wk))}</b><button class="btn s" data-act="ewk" data-n="7"${wk>=cw?' disabled':''}>Next week</button></div>
+    <p class="hint">Tick the days each worker worked, then press Confirm. This replaces the paper Site Labour Register.</p>${weekRows(e,wk)}`;
+  }
+  if(r==='e-invoices')return `<h2>${T('Invoices')}</h2>${invs.length?[...invs].reverse().map(i=>invCard(i,true)).join(''):'<p class="muted">No invoices yet. After you confirm days worked, KAZIPAP issues an invoice.</p>'}`;
+  if(r==='e-account'){
+    const staff=db.users.filter(x=>x.empId===e.id),msgs=db.outbox.filter(m=>staff.some(s=>s.phone===m.to)).slice(0,6);
+    return `<h2>${T('Account')}</h2>${pendingBanner(e)}<div class="card stack"><h3>${esc(e.name)}</h3><div class="sm">${esc(e.type)} | ${esc(e.address)}<br>Contact: ${esc(e.contact)}, ${esc(phoneFmt(e.phone))}${e.email?', '+esc(e.email):''}</div></div>
+    <div class="card stack"><h3>Agreements</h3><p class="sm">Employer Service Agreement signed by <b>${esc(e.agree.name)}</b> on ${esc(fmtDT(e.agree.at))}.</p><details class="faq"><summary>Read the agreement</summary><ol class="sm">${AGREEMENT.map(a=>`<li>${a}</li>`).join('')}</ol></details></div>
+    <div class="card stack"><h3>Staff users</h3><p class="hint">Everyone you add sees the same company account.</p>${staff.map(s=>`<div class="item"><span>${esc(s.name)}</span><span class="muted sm">${esc(phoneFmt(s.phone))}</span></div>`).join('')}
+    <form id="staffForm" class="stack" novalidate><div class="g2">${F('st-name','Name',I('st-name','text',''))}${F('st-phone','Phone',I('st-phone','tel',''))}</div>${errBox()}<button class="btn s pri" type="submit" style="align-self:flex-start">Add staff user</button></form></div>
+    <div class="card stack"><h3>Notifications</h3>${msgs.length?msgs.map(m=>`<div class="sm"><span class="muted">${esc(fmtDT(m.at))}</span> ${esc(m.text)}</div>`).join(''):'<p class="muted sm">Messages from KAZIPAP appear here.</p>'}</div>
+    <div class="card stack"><h3>Support</h3><p class="sm">0745 803 129 or 0729 578 263</p><a class="btn amb" href="https://wa.me/${WA}" target="_blank" rel="noopener noreferrer">WhatsApp support</a></div>`;
+  }
+  return '';
+}
+/* ---------- admin area ---------- */
+const stLabel={submitted:'Submitted',referees:'Referees called',verified:'Verified',rejected:'Rejected',pending:'Pending approval',approved:'Approved'};
+const stCls=s=>s==='verified'||s==='approved'?'g':s==='rejected'?'r':'a';
+function csvParse(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}
+    else f+=c}
+  row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows;
+}
+const SAMPLE_CSV='name,id,phone,dob,gender,village,roles,referee1_name,referee1_phone,referee2_name,referee2_phone\nAnn Wairimu,23456789,0711222333,1995-06-01,Female,Chuka Ward,House help / nanny;Cleaner,Jane Muthoni,0722111000,Paul Kinyua,0733111000';
+function aView(r,u){
+  const full=u.role==='founder';
+  if(['a-catalogue','a-import','a-reports','a-log'].includes(r)&&!full)return '<div class="note">This page is for the Founder and Director only.</div>';
+  const reqs=db.requests;
+  if(r==='a-home'){
+    const pw=db.workers.filter(w=>w.status==='submitted'||w.status==='referees').length,pe=db.employers.filter(e=>e.status==='pending').length,open=reqs.filter(q=>q.status==='open').length,due=db.invoices.reduce((s,i)=>s+invCalc(i).due,0);
+    return `<h2>Overview</h2><div class="cards3" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><b>${pw}</b><span>Workers to verify</span></div><div class="stat"><b>${pe}</b><span>Employers to approve</span></div><div class="stat"><b>${open}</b><span>Open requests</span></div><div class="stat"><b>${kes(due)}</b><span>Unpaid invoices</span></div></div>
+    <div class="row"><a class="btn pri" href="#a-people">Approvals</a><a class="btn" href="#a-requests">Match workers</a><a class="btn" href="#a-invoices">Invoices</a></div><p class="muted sm">Signed in as ${esc(u.name)}. ${full?'Full access.':'Limited access.'}</p>`;
+  }
+  if(r==='a-people'){
+    const seg=`<div class="seg"><label><input type="radio" name="ap" value="workers" data-act="aptab"${ui.ap==='workers'?' checked':''}><span>Workers</span></label><label><input type="radio" name="ap" value="employers" data-act="aptab"${ui.ap==='employers'?' checked':''}><span>Employers</span></label></div>`;
+    const list=ui.ap==='workers'?[...db.workers].sort((a,b)=>({submitted:0,referees:1,verified:2,rejected:3}[a.status]-{submitted:0,referees:1,verified:2,rejected:3}[b.status])||b.at-a.at):[...db.employers].sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1));
+    return `<h2>Approvals</h2>${seg}${list.map(x=>`<div class="item"><div class="l"><b>${esc(x.name)}</b>${x.sample?' <span class="pill">Sample</span>':''}${x.imported?' <span class="pill a">Imported</span>':''}<div class="sm muted">${ui.ap==='workers'?x.roles.map(rName).map(esc).join(', ')||'No roles':esc(x.type)+' | '+esc(x.address)}</div></div><span class="pill ${stCls(x.status)}">${stLabel[x.status]}</span><button class="btn s" data-act="openp" data-id="${x.id}">${ui.openId===x.id?'Close':'Review'}</button></div>${ui.openId===x.id?personDetail(x):''}`).join('')||'<p class="muted">Nothing here yet.</p>'}`;
+  }
+  if(r==='a-requests'){
+    return `<h2>Requests and matching</h2>${reqs.length?[...reqs].reverse().map(q=>{
+      const e=eById(q.empId),cands=db.workers.filter(w=>w.status==='verified'&&!q.assigned.some(a=>a.wid===w.id)&&(ui.showAll||w.roles.includes(q.roleId)));
+      return `<div class="card stack"><div class="row sp"><div><b>${esc(e?.name||'')}</b> needs <b>${esc(rName(q.roleId))}</b><div class="sm muted">${q.skilledN} skilled, ${q.unskilledN} unskilled | ${esc(q.location)} | from ${fmtD(q.start)} | ${esc(q.duration)} | offers ${kes(q.pay)}/${q.unit}${q.notes?' | '+esc(q.notes):''}</div></div><span class="pill ${q.status==='open'?'a':'g'}">${q.status==='open'?'Open':q.status==='closed'?'Closed':'Matched'}</span></div>
+      ${q.assigned.map(a=>{const w=wById(a.wid);return `<div class="item"><div class="l"><b>${esc(w?.name||'')}</b> <span class="muted sm">${kes(a.rate)}/${q.unit}</span></div><span class="pill ${a.status==='accepted'?'g':a.status==='declined'?'r':'a'}">${a.status==='offered'?'Offer sent':a.status==='accepted'?'Accepted':'Declined'}</span><button class="btn s" data-act="unassign" data-r="${q.id}" data-w="${a.wid}">Remove</button></div>`}).join('')}
+      ${q.status!=='closed'?`<form data-form="assign" data-id="${q.id}" class="row" novalidate><div class="fld" style="flex:1 1 200px"><label for="as-${q.id}">Verified worker</label><select id="as-${q.id}">${cands.length?cands.map(w=>`<option value="${w.id}">${esc(w.name)} | ${w.years} yrs | ${esc(w.ward)}${w.roles.includes(q.roleId)?'':' | other role'}</option>`).join(''):'<option value="">No verified workers</option>'}</select></div>
+      <div class="fld" style="width:120px"><label for="rt-${q.id}">Rate (KES)</label><input id="rt-${q.id}" type="number" min="0" value="${q.pay}"></div><button class="btn s pri" type="submit"${cands.length?'':' disabled'}>Send offer</button><button type="button" class="btn s" data-act="closereq" data-r="${q.id}">Close request</button></form>`:''}</div>`}).join(''):'<p class="muted">No requests yet.</p>'}
+      <label class="chk"><input type="checkbox" id="showall"${ui.showAll?' checked':''}><span>Show verified workers from other roles too</span></label>`;
+  }
+  if(r==='a-attendance'){
+    const rs=reqs.filter(q=>q.assigned.some(a=>a.status==='accepted'));const rid=ui.attReq&&rs.some(q=>q.id===ui.attReq)?ui.attReq:(rs[0]?.id||''),q=rs.find(x=>x.id===rid),wk=ui.attWeek||monday(new Date());
+    return `<h2>Attendance</h2>${rs.length?`${F('at-req','Site / request',`<select id="at-req">${rs.map(x=>`<option value="${x.id}"${x.id===rid?' selected':''}>${esc(eById(x.empId)?.name||'')}: ${esc(rName(x.roleId))}, ${esc(x.location)}</option>`).join('')}</select>`)}
+    <div class="row sp"><button class="btn s" data-act="awk" data-n="-7">Previous week</button><b>${esc(wkLabel(wk))}</b><button class="btn s" data-act="awk" data-n="7">Next week</button></div>
+    ${q.unit==='month'?'<p class="note sm">This is a monthly pay request. Attendance is optional here. Invoices use the monthly rate.</p>':''}
+    ${q.assigned.filter(a=>a.status==='accepted').map(a=>{const w=wById(a.wid),k=attKey(q.id,a.wid,wk),x=db.att[k]||{days:[0,0,0,0,0,0],confirmed:false};return `<div class="item"><div class="l"><b>${esc(w?.name||'')}</b> <span class="muted sm">${kes(a.rate)}/${q.unit}</span></div><div class="days">${DAYS.map((d,i)=>`<label>${d}<input type="checkbox" data-att="${esc(k)}" data-d="${i}"${x.days[i]?' checked':''}></label>`).join('')}</div><span class="pill ${x.confirmed?'g':'a'}">${x.confirmed?'Employer confirmed':'Not confirmed'}</span></div>`}).join('')}`:'<p class="muted">No accepted workers yet. Attendance appears after a worker accepts an offer.</p>'}`;
+  }
+  if(r==='a-invoices'){
+    const rs=reqs.filter(q=>q.assigned.some(a=>a.status==='accepted'));
+    const byEmp=db.employers.map(e=>({e,due:db.invoices.filter(i=>i.empId===e.id).reduce((s,i)=>s+invCalc(i).due,0),comm:db.invoices.filter(i=>i.empId===e.id).reduce((s,i)=>s+invCalc(i).commDue,0)})).filter(x=>x.due>0);
+    return `<h2>Invoices</h2><form data-form="inv" class="card lv stack" novalidate><b>Create an invoice</b><div class="g2">${F('iv-req','Request',`<select id="iv-req">${rs.map(x=>`<option value="${x.id}">${esc(eById(x.empId)?.name||'')}: ${esc(rName(x.roleId))}</option>`).join('')||'<option value="">No placements yet</option>'}</select>`)}${F('iv-wk','Week',`<select id="iv-wk">${[0,-7,-14,-21].map(n=>{const w=addDays(monday(new Date()),n);return `<option value="${w}">${esc(wkLabel(w))}</option>`}).join('')}</select>`)}</div>
+    ${ui.invMsg?`<div class="err" role="alert">${esc(ui.invMsg)}</div>`:''}<button class="btn pri s" type="submit" style="align-self:flex-start"${rs.length?'':' disabled'}>Create invoice</button><p class="hint">Pay is the worker's rate times days worked. Commission is ${COMM*100}% on top, paid by the employer.</p></form>
+    ${byEmp.length?`<div class="tw"><table><thead><tr><th>Employer</th><th class="n">Balance due</th><th class="n">Commission carried forward</th></tr></thead><tbody>${byEmp.map(x=>`<tr><td>${esc(x.e.name)}</td><td class="n">${x.due.toLocaleString('en-KE')}</td><td class="n">${x.comm.toLocaleString('en-KE')}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${[...db.invoices].reverse().map(i=>{const c=invCalc(i);return invCard(i,false)+(c.due>0?`<form data-form="pay" data-id="${i.id}" class="row" novalidate style="margin:-.3rem 0 .5rem"><div class="fld"><label for="pa-${i.id}">Amount (KES)</label><input id="pa-${i.id}" type="number" min="1" value="${c.due}" style="width:130px"></div><div class="fld"><label for="pc-${i.id}">M-Pesa code</label><input id="pc-${i.id}" type="text" maxlength="12" placeholder="e.g. SJK4X9Y2PQ" style="width:170px"></div><button class="btn s pri" type="submit">Record payment</button></form>`:'')}).join('')||'<p class="muted">No invoices yet.</p>'}`;
+  }
+  if(r==='a-payouts'){
+    const rows=db.invoices.flatMap(i=>i.lines.map(l=>({i,l,rec:db.payouts[i.id+'|'+l.wid],ready:invCalc(i).labourPaid})));
+    const ready=rows.filter(x=>x.ready&&!x.rec),wait=rows.filter(x=>!x.ready&&!x.rec),done=rows.filter(x=>x.rec);
+    return `<h2>Worker payouts</h2><p class="muted sm">Workers are paid after the employer has paid the labour. KAZIPAP pays the worker's pay amount. Commission stays with KAZIPAP.</p>
+    <div class="row sp"><b>Ready to pay (${ready.length}): ${kes(ready.reduce((s,x)=>s+x.l.amount,0))}</b><button class="btn s" data-act="copypay"${ready.length?'':' disabled'}>Copy list for M-Pesa</button></div>
+    ${ready.length?`<div class="tw"><table><thead><tr><th>Worker</th><th>Phone</th><th class="n">Amount</th><th>Invoice</th><th>M-Pesa code</th><th></th></tr></thead><tbody>${ready.map(({i,l})=>{const w=wById(l.wid),k=i.id+'|'+l.wid;return `<tr><td>${esc(l.name)}</td><td>${esc(phoneFmt(w?.phone||''))}</td><td class="n">${l.amount.toLocaleString('en-KE')}</td><td>${i.id}</td><td><input type="text" id="po-${esc(k)}" maxlength="12" style="min-height:38px;min-width:130px" aria-label="M-Pesa code for ${esc(l.name)}"></td><td><button class="btn s pri" data-act="markpaid" data-k="${esc(k)}">Mark paid</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">Nothing is ready to pay.</p>'}
+    <p class="sm"><b>Waiting for the employer:</b> ${wait.length} ${wait.length===1?'line':'lines'}. <b>Paid out:</b> ${done.length}.</p>`;
+  }
+  if(r==='a-catalogue'){
+    const s=db.settings;
+    return `<h2>Catalogue</h2><p class="muted sm">Add, edit or hide roles. Changes show on the Services page, the forms and the employer request form straight away.</p>
+    <div class="tw"><table><thead><tr><th>Role</th><th>Group</th><th>Level</th><th>Description</th><th></th></tr></thead><tbody>${db.roles.map(x=>`<tr><td><input type="text" value="${esc(x.n)}" data-role="${x.id}" data-k="n" style="min-height:38px;min-width:150px" aria-label="Role name"></td><td>${esc(GROUPS[x.g])}</td><td><select data-role="${x.id}" data-k="sk" style="min-height:38px" aria-label="Skill level"><option value="1"${x.sk?' selected':''}>Skilled</option><option value="0"${x.sk?'':' selected'}>Unskilled</option></select></td><td><input type="text" value="${esc(x.d)}" data-role="${x.id}" data-k="d" style="min-height:38px;min-width:220px" aria-label="Description"></td><td><button class="btn s" data-act="hiderole" data-id="${x.id}">${x.hide?'Show':'Hide'}</button></td></tr>`).join('')}</tbody></table></div>
+    <form data-form="role" class="card lv stack" novalidate><b>Add a role</b><div class="g2">${F('nr-n','Role name',I('nr-n','text',''))}${F('nr-g','Group',`<select id="nr-g">${GROUPS.map((g,i)=>`<option value="${i}">${g}</option>`).join('')}</select>`)}</div><div class="g2">${F('nr-sk','Level',`<select id="nr-sk"><option value="1">Skilled</option><option value="0">Unskilled</option></select>`)}${F('nr-d','Short description',I('nr-d','text',''))}</div>${errBox()}<button class="btn pri s" type="submit" style="align-self:flex-start">Add role</button></form>
+    <h2>Business details</h2><form data-form="settings" class="stack" novalidate><div class="g2">${F('se-nea','NEA licence number (shown on site when set)',I('se-nea','text',s.nea))}${F('se-email','Email',I('se-email','email',s.email))}</div><div class="g2">${F('se-addr','Building and street',I('se-addr','text',s.address))}${F('se-hours','Opening hours',I('se-hours','text',s.hours))}</div><div class="g2">${F('se-till','M-Pesa Till / Paybill',I('se-till','text',s.till))}${F('se-maps','Google Maps link to our office',I('se-maps','text',s.maps))}</div><div class="g2">${F('se-fb','Facebook',I('se-fb','text',s.facebook))}${F('se-ig','Instagram',I('se-ig','text',s.instagram))}</div>${F('se-tt','TikTok',I('se-tt','text',s.tiktok))}<button class="btn pri s" type="submit" style="align-self:flex-start">Save details</button></form>`;
+  }
+  if(r==='a-import')return `<h2>Import Google Form responses</h2><p class="muted sm">Export your Google Form responses to CSV and paste them below. Use these column names in the first row. Roles are separated by semicolons.</p><pre class="csv">${esc(SAMPLE_CSV.split('\n')[0])}</pre>
+    <textarea id="csv" style="min-height:160px;font-family:monospace;font-size:.8rem" aria-label="CSV text">${esc(ui.csv)}</textarea><div class="row"><button class="btn pri" data-act="csvgo">Import workers</button><button class="btn" data-act="csvsample">Load a sample row</button></div>${ui.csvMsg?`<div class="${ui.csvMsg.startsWith('Imported')?'ok':'note'}" style="white-space:pre-line">${esc(ui.csvMsg)}</div>`:''}
+    <p class="note sm">Imported workers start as Submitted. They did not tick consent on this site, so their consent is marked as imported. Confirm consent when you call them.</p>`;
+  if(r==='a-reports'){
+    const acc=reqs.flatMap(q=>q.assigned).filter(a=>a.status==='accepted').length,inc=db.invoices.reduce((s,i)=>s+i.commission,0),oc=db.invoices.reduce((s,i)=>s+invCalc(i).commDue,0),ou=db.invoices.reduce((s,i)=>s+invCalc(i).due,0);
+    const rows=[['Workers registered',db.workers.length],['Workers verified',db.workers.filter(w=>w.status==='verified').length],['Employers approved',db.employers.filter(e=>e.status==='approved').length],['Placements (accepted offers)',acc],['Commission invoiced (KES)',inc],['Outstanding commission (KES)',oc],['Unpaid invoices total (KES)',ou]];
+    return `<h2>Reports</h2><div class="tw"><table><tbody>${rows.map(([k,x])=>`<tr><td>${k}</td><td class="n"><b>${Number(x).toLocaleString('en-KE')}</b></td></tr>`).join('')}</tbody></table></div><button class="btn" data-act="copyrep">Copy as CSV for Excel or Sheets</button>`;
+  }
+  if(r==='a-log'){
+    const inbox=db.inbox||[];
+    return `<h2>Activity log</h2><div class="tw" style="max-height:320px;overflow:auto"><table><tbody>${db.log.map(l=>`<tr><td class="mono" style="white-space:nowrap">${esc(fmtDT(l.at))}</td><td>${esc(l.who)}</td><td>${esc(l.what)}</td></tr>`).join('')}</tbody></table></div>
+    <h2>Messages that would be sent by SMS</h2><div class="tw" style="max-height:320px;overflow:auto"><table><tbody>${db.outbox.map(m=>`<tr><td class="mono" style="white-space:nowrap">${esc(fmtDT(m.at))}</td><td>${esc(phoneFmt(m.to))}</td><td>${esc(m.text)}</td></tr>`).join('')||'<tr><td>None yet</td></tr>'}</tbody></table></div>
+    <h2>Website contact messages</h2>${inbox.length?inbox.map(m=>`<div class="card sm"><b>${esc(m.name)}</b> ${esc(phoneFmt(m.phone))}<br>${esc(m.msg)}</div>`).join(''):'<p class="muted">None yet.</p>'}`;
+  }
+  return '';
+}
+function personDetail(x){
+  if(ui.ap==='employers'){
+    return `<div class="card lv stack"><div class="sm">${esc(x.type)} | ID / PIN: <b>${esc(x.idno)}</b><br>Contact: ${esc(x.contact)}, ${esc(phoneFmt(x.phone))}${x.email?', '+esc(x.email):''}<br>Address: ${esc(x.address)}${x.pin?' | <a href="'+esc(x.pin)+'" target="_blank" rel="noopener noreferrer">Map pin</a>':''}<br>Needs: ${x.roles.map(rName).map(esc).join(', ')} | ${esc(x.engage)}<br>Agreement signed by ${esc(x.agree.name)} on ${esc(fmtDT(x.agree.at))}</div>
+      <p class="hint">Call the employer to confirm before approving.</p><div class="row"><button class="btn s grn" data-act="eappr" data-id="${x.id}" data-v="approved">Approve</button><button class="btn s" data-act="eappr" data-id="${x.id}" data-v="rejected">Reject</button></div></div>`;
+  }
+  const both=x.refs.every(r=>r.called==='Y');
+  return `<div class="card lv stack"><div class="sm"><b>ID ${esc(x.idNo)}</b> | ${esc(phoneFmt(x.phone))}${x.alt?' / '+esc(phoneFmt(x.alt)):''} | Born ${esc(x.dob)} | ${esc(x.gender)}<br>${esc(x.ward)}${x.landmark?', near '+esc(x.landmark):''} | Elder: ${esc(x.elder)} ${esc(phoneFmt(x.elderPhone))}<br>${esc(x.edu)} | ${esc(x.langs)}<br>Skills: ${esc(x.skills)} | ${x.years} years | expects ${kes(x.pay)}/day | ${esc(x.avail)}<br>Roles: ${x.roles.map(rName).map(esc).join(', ')} | ${x.lic.map(esc).join(', ')}<br>${esc(x.pastWork)}${x.pastEmployer?' | Past employer: '+esc(x.pastEmployer)+' '+esc(phoneFmt(x.pastEmployerPhone)):''}<br>Consent: ${x.consent?.at?esc(fmtDT(x.consent.at))+' by '+esc(x.consent.name):'<b>imported, confirm consent</b>'}</div>
+  ${x.photo||x.idPhoto?`<div class="row">${[x.photo,x.idPhoto].filter(Boolean).map(p=>`<img src="${p}" alt="Uploaded photo" style="width:90px;height:90px;object-fit:cover;border-radius:8px">`).join('')}</div>`:''}
+  <b>Referee checklist</b>${x.refs.map((r,i)=>`<div class="item" style="background:#fff"><div class="l"><b>${esc(r.name)}</b> <span class="sm muted">${esc(r.rel)}, ${esc(r.village)}</span><div class="sm">${esc(phoneFmt(r.phone))}</div></div><select data-wref="${x.id}|${i}|called" aria-label="Called referee ${i+1}" style="width:110px"><option value="">Not called</option><option value="Y"${r.called==='Y'?' selected':''}>Called: Y</option><option value="N"${r.called==='N'?' selected':''}>Called: N</option></select><input type="text" data-wref="${x.id}|${i}|notes" value="${esc(r.notes)}" placeholder="Notes" aria-label="Notes for referee ${i+1}" style="flex:1 1 160px"></div>`).join('')}
+  <div class="row"><button class="btn s" data-act="wstat" data-id="${x.id}" data-v="referees"${both?'':' disabled'}>Referees called</button><button class="btn s grn" data-act="wstat" data-id="${x.id}" data-v="verified"${both?'':' disabled'}>Verified</button><button class="btn s" data-act="wstat" data-id="${x.id}" data-v="rejected">Reject</button></div>${both?'':'<p class="hint">Mark both referees as called (Y) to continue.</p>'}</div>`;
+}
+
+/* ---------- events ---------- */
+const app=$('#app');
+const copy=async(t,ok)=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy is blocked here. Select the text to copy it.')}};
+let busy=false;
+addEventListener('hashchange',()=>{ui.err='';ui.openId=null;ui.invMsg='';render();scrollTo(0,0)});
+
+async function sessionExpired(){
+  setToken(null);db=blank();
+  try{await loadPublic()}catch(e){}
+  ui.err='';
+  toast('Your session has expired. Please log in again.');
+  if(cur()==='login')render();else location.hash='login';
+}
+async function after(fn,ok){
+  if(busy)return;busy=true;
+  try{await fn();await refresh();if(ok)toast(ok)}
+  catch(e){
+    if(e.status===401&&e.auth){await sessionExpired()}
+    else{ui.err=e.message;toast(e.message);render()}
+  }finally{busy=false}
+}
+
+app.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,u=me();
+  if(f.id==='loginForm')return loginSubmit();
+  if(f.id==='adminForm')return adminSubmit();
+  if(f.id==='empForm')return submitEmp();
+  if(f.id==='contactForm'){
+    const n=v('c-name'),p=normPhone(v('c-phone')),m=v('c-msg');
+    if(n.length<2||!p||m.length<5){ui.err='Enter your name, a valid phone number and a message.';return render()}
+    if(busy)return;busy=true;
+    try{await api('/contact',{method:'POST',auth:false,body:{name:n,phone:p,msg:m}});ui.err='';f.reset();toast('Message sent. We will call you.')}
+    catch(err){ui.err=err.message;render()}
+    finally{busy=false}
+    return;
+  }
+  if(f.id==='profForm'&&u&&u.role==='worker'){
+    const p=normPhone(v('p-phone'));
+    if(!p||!v('p-skills')||!v('p-avail')){ui.err='Enter a valid phone, your skills and your availability.';return render()}
+    return after(async()=>{await api('/workers/me',{method:'PUT',body:{phone:p,skills:v('p-skills'),avail:v('p-avail')}})},'Profile saved.');
+  }
+  if(f.id==='reqForm'&&u&&u.role==='employer'){
+    const e2=myE(u);if(!e2||e2.status!=='approved'){ui.err='Your account is pending approval.';return render()}
+    const sk=Number(v('q-sk')||0),un=Number(v('q-un')||0),pay=Number(v('q-pay')),today=`${new Date().getFullYear()}-${p2(new Date().getMonth()+1)}-${p2(new Date().getDate())}`;
+    if(!(sk>=0&&un>=0)||sk+un<1)return (ui.err='Enter how many workers you need.',render());
+    if(v('q-loc').length<2)return (ui.err='Enter the work location.',render());
+    if(!v('q-start')||v('q-start')<today)return (ui.err='Choose a start date from today onward.',render());
+    if(!v('q-dur'))return (ui.err='Enter how long you need the workers.',render());
+    if(!(pay>0))return (ui.err='Enter the pay in KES.',render());
+    const svc=(document.querySelector('[name=q-svc]:checked')||{}).value||'Job-based labour';
+    return after(async()=>{
+      await api('/requests',{method:'POST',body:{roleId:v('q-role'),service:svc,skilledN:sk,unskilledN:un,location:v('q-loc'),start:v('q-start'),duration:v('q-dur'),unit:v('q-unit'),pay,notes:v('q-notes')}});
+      ui.preRole='';
+    },'Request sent. KAZIPAP will confirm.');
+  }
+  if(f.id==='staffForm'&&u&&u.role==='employer'){
+    const n=v('st-name'),p=normPhone(v('st-phone'));
+    if(n.length<2||!p){ui.err='Enter a name and a valid phone number.';return render()}
+    return after(async()=>{await api('/employers/me/staff',{method:'POST',body:{name:n,phone:p}})},'Staff user added.');
+  }
+  if(!u||(u.role!=='founder'&&u.role!=='staff'))return;
+  const kind=f.dataset.form,id=f.dataset.id;
+  if(kind==='assign'){
+    const wid=v('as-'+id),rate=Number(v('rt-'+id));
+    if(!wid)return toast('Choose a verified worker.');
+    if(!(rate>0))return toast('Enter the rate in KES.');
+    return after(async()=>{await api('/requests/'+encodeURIComponent(id)+'/assignments',{method:'POST',body:{workerId:wid,rate}})},'Offer sent.');
+  }
+  if(kind==='inv'){
+    const requestId=v('iv-req'),week=v('iv-wk');ui.invMsg='';
+    if(!requestId)return;
+    if(busy)return;busy=true;
+    try{const inv=await api('/invoices',{method:'POST',body:{requestId,week}});await refresh();toast(inv.id+' created.')}
+    catch(err){ui.invMsg=err.message;render()}
+    finally{busy=false}
+    return;
+  }
+  if(kind==='pay'){
+    const amt=Number(v('pa-'+id)),code=v('pc-'+id).toUpperCase();
+    if(!(amt>0))return toast('Enter the amount.');
+    if(!/^[A-Z0-9]{8,12}$/.test(code))return toast('Enter the M-Pesa code, 8 to 12 letters and numbers.');
+    return after(async()=>{await api('/invoices/'+encodeURIComponent(id)+'/payments',{method:'POST',body:{amount:amt,code}})},'Payment recorded.');
+  }
+  if(kind==='role'&&u.role==='founder'){
+    const n=v('nr-n');if(n.length<2){ui.err='Enter a role name.';return render()}
+    return after(async()=>{await api('/roles',{method:'POST',body:{n,g:Number(v('nr-g')),sk:v('nr-sk')==='1'?1:0,d:v('nr-d')}})},'Role added.');
+  }
+  if(kind==='settings'&&u.role==='founder'){
+    const s={nea:v('se-nea'),email:v('se-email'),address:v('se-addr'),hours:v('se-hours'),till:v('se-till'),maps:v('se-maps'),facebook:v('se-fb'),instagram:v('se-ig'),tiktok:v('se-tt')};
+    if(s.maps&&!/^https?:\/\//.test(s.maps)){ui.err='Enter a full http(s) link for Google Maps, or leave it empty.';return render()}
+    return after(async()=>{await api('/settings',{method:'PUT',body:s})},'Details saved.');
+  }
+});
+
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f&&ui.wd)ui.wd[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;
+  if(t.dataset.r!==undefined&&ui.wd)ui.wd.refs[+t.dataset.r][t.dataset.k]=t.value;
+  if(t.id==='csv')ui.csv=t.value;
+});
+app.addEventListener('change',async e=>{
+  const t=e.target,u=me();
+  if(t.dataset.arr&&ui.wd){const a=ui.wd[t.dataset.arr],i=a.indexOf(t.value);if(t.checked&&i<0)a.push(t.value);if(!t.checked&&i>=0)a.splice(i,1)}
+  if(t.dataset.f&&ui.wd)ui.wd[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;
+  if(t.dataset.up&&t.files[0]){const f=t.files[0];if(!/^image\/(jpeg|png|webp)$/.test(f.type)){ui.err='Photos must be JPG, PNG or WebP.';return render()}
+    try{const d=await compress(f);if(dataSize(d)>MAX_IMG){ui.err='That photo is too large even after shrinking. Try another.';return render()}ui.wd[t.dataset.up]=d;ui.err=''}catch(x){ui.err='That photo could not be read.'}render();return}
+  if(t.dataset.act==='lmode'){ui.login.mode=t.value;ui.login.step=0;ui.login.devCode='';ui.err='';render()}
+  if(t.dataset.act==='ewtab'){ui.ew=t.value;render()}
+  if(t.dataset.act==='aptab'){ui.ap=t.value;ui.openId=null;render()}
+  if(t.id==='av-role'){ui.avRole=t.value;render()}
+  if(t.id==='at-req'){ui.attReq=t.value;render()}
+  if(t.id==='showall'){ui.showAll=t.checked;render()}
+  if(t.dataset.att&&u){
+    const k=t.dataset.att,[rid,wid,wk]=k.split('|'),staff=u.role==='founder'||u.role==='staff';
+    if(!(staff||(u.role==='employer'&&db.requests.some(q=>q.id===rid&&q.empId===u.empId))))return;
+    const x=db.att[k]=db.att[k]||{days:[0,0,0,0,0,0],confirmed:false};
+    if(x.confirmed&&!staff){t.checked=!t.checked;toast('These days are confirmed and cannot be edited.');return}
+    x.days[+t.dataset.d]=t.checked?1:0;
+    try{
+      const saved=await api('/attendance/'+encodeURIComponent(rid)+'/'+encodeURIComponent(wid)+'/'+wk,{method:'PUT',body:{days:x.days.map(Boolean)}});
+      db.att[k]=saved;toast('Days saved.');
+    }catch(err){
+      x.days[+t.dataset.d]=t.checked?0:1;t.checked=!t.checked;
+      if(err.status===401&&err.auth)await sessionExpired();else toast(err.message);
+    }
+    return;
+  }
+  if(t.dataset.wref&&u&&(u.role==='founder'||u.role==='staff')){
+    const parts=t.dataset.wref.split('|'),wid=parts[0],i=parts[1],k=parts[2],w=wById(wid);if(!w)return;
+    const payload={};payload[k]=t.value;
+    try{const saved=await api('/workers/'+encodeURIComponent(wid)+'/referees/'+i,{method:'PATCH',body:payload});(w.refs[+i]||(w.refs[+i]={}))[k]=saved[k];if(k==='called')render()}
+    catch(err){if(err.status===401&&err.auth)await sessionExpired();else{toast(err.message);render()}}
+    return;
+  }
+  if(t.dataset.role&&u&&u.role==='founder'){
+    const rid=t.dataset.role,k=t.dataset.k,val=k==='sk'?Number(t.value):t.value.trim();
+    const body={};body[k]=val;
+    try{await api('/roles/'+encodeURIComponent(rid),{method:'PATCH',body});const x=role(rid);if(x)x[k]=val}
+    catch(err){if(err.status===401&&err.auth)await sessionExpired();else toast(err.message)}
+  }
+});
+
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
+  const a=b.dataset.act,u=me(),staff=u&&(u.role==='founder'||u.role==='staff');
+  if(a==='lang'){LANG=b.dataset.l;try{localStorage.setItem('kazipap.lang',LANG)}catch(x){}render()}
+  else if(a==='logout'){
+    try{if(token)await api('/auth/logout',{method:'POST'})}catch(x){}
+    setToken(null);setRefreshToken(null);db=blank();ui.wd=null;ui.step=0;ui.openId=null;
+    try{await loadPublic()}catch(x){}
+    if(cur()==='home')render();else location.hash='home';
+    toast('Logged out.');
+  }
+  else if(a==='reqrole'){ui.preRole=b.dataset.id;if(u&&u.role==='employer')go('e-request');else if(!u)go('join-employer');else toast('Log in as an employer to request workers.')}
+  else if(a==='wnext'){const m=wValidate(ui.step,ui.wd);ui.err=m;if(!m)ui.step++;render();scrollTo(0,0)}
+  else if(a==='wback'){ui.err='';ui.step--;render();scrollTo(0,0)}
+  else if(a==='rmup'){ui.wd[b.dataset.k]=null;render()}
+  else if(a==='wsubmit'){
+    const d=ui.wd;for(let i=0;i<4;i++){const m=wValidate(i,d);if(m){ui.step=i;ui.err=m;return render()}}
+    if(!trySubmit('worker-register',async()=>{
+      await api('/workers/register',{method:'POST',auth:false,body:{
+        name:d.name.trim(),idNo:d.idNo.trim(),dob:d.dob,gender:d.gender,phone:normPhone(d.phone),alt:normPhone(d.alt)||null,
+        langs:d.langs.trim(),edu:d.edu,ward:d.ward.trim(),landmark:d.landmark.trim(),elder:d.elder.trim(),elderPhone:normPhone(d.elderPhone),
+        roles:[...d.roles],eng:[...d.eng],skills:d.skills.trim(),years:Number(d.years),pastWork:d.pastWork.trim(),pastEmployer:d.pastEmployer.trim(),
+        pastEmployerPhone:normPhone(d.pastEmployerPhone)||null,lic:[...d.lic],pay:Number(d.pay),avail:d.avail.trim(),
+        refs:d.refs.map(r=>({name:r.name.trim(),rel:r.rel.trim(),phone:normPhone(r.phone),village:r.village.trim()})),
+        photo:d.photo||null,idPhoto:d.idPhoto||null,consent:true,sign:d.sign.trim()
+      }});
+      const first=d.name.trim().split(' ')[0];
+      ui.thanks={msg:`Thank you ${first}! Your KAZIPAP registration has been received.`,next:'We will call your referees and contact you when a job matches your skills. Registration is FREE. You can log in with your phone number to see your status.',phone:normPhone(d.phone)};
+      ui.wd=null;ui.step=0;ui.err='';go('thanks');
+    })){}
+  }
+  else if(a==='offer'&&u&&u.role==='worker'&&u.id===b.dataset.w){
+    return after(async()=>{await api('/requests/offers/'+encodeURIComponent(b.dataset.r),{method:'PATCH',body:{action:b.dataset.v}})},b.dataset.v==='accepted'?'Job accepted.':'Offer declined.');
+  }
+  else if(a==='ewk'){const cw=monday(new Date()),n=addDays(ui.ewk||cw,Number(b.dataset.n));ui.ewk=n>cw?cw:n;render()}
+  else if(a==='awk'){ui.attWeek=addDays(ui.attWeek||monday(new Date()),Number(b.dataset.n));render()}
+  else if(a==='confirm'&&u&&u.role==='employer'){
+    const k=b.dataset.k,parts=k.split('|'),rid=parts[0],wid=parts[1],wk=parts[2],x=db.att[k];
+    if(!x||!x.days.some(Boolean))return toast('Tick at least one day first.');
+    return after(async()=>{await api('/attendance/'+encodeURIComponent(rid)+'/'+encodeURIComponent(wid)+'/'+wk+'/confirm',{method:'POST'})},'Days confirmed.');
+  }
+  else if(a==='openinv'){ui.openInv=ui.openInv===b.dataset.id?null:b.dataset.id;render()}
+  else if(a==='paybox'){ui.payOpen=ui.payOpen===b.dataset.id?null:b.dataset.id;render()}
+  else if(!staff){return}
+  else if(a==='openp'){ui.openId=ui.openId===b.dataset.id?null:b.dataset.id;render()}
+  else if(a==='wstat'){
+    const w=wById(b.dataset.id),s=b.dataset.v;if(!w)return;
+    if((s==='verified'||s==='referees')&&!(w.refs||[]).every(r=>r.called==='Y'))return toast('Mark both referees as called first.');
+    return after(async()=>{await api('/workers/'+encodeURIComponent(w.id)+'/status',{method:'PATCH',body:{status:s}})},w.name.split(' ')[0]+': '+stLabel[s]);
+  }
+  else if(a==='eappr'){
+    const x=eById(b.dataset.id);if(!x)return;
+    return after(async()=>{await api('/employers/'+encodeURIComponent(x.id)+'/status',{method:'PATCH',body:{status:b.dataset.v}})},x.name+': '+stLabel[b.dataset.v]);
+  }
+  else if(a==='unassign'){
+    return after(async()=>{await api('/requests/'+encodeURIComponent(b.dataset.r)+'/assignments/'+encodeURIComponent(b.dataset.w),{method:'DELETE'})},'Assignment removed.');
+  }
+  else if(a==='closereq'){
+    return after(async()=>{await api('/requests/'+encodeURIComponent(b.dataset.r)+'/close',{method:'PATCH'})},'Request closed.');
+  }
+  else if(a==='markpaid'){
+    const k=b.dataset.k,code=(document.getElementById('po-'+k)?.value||'').trim().toUpperCase();
+    if(!/^[A-Z0-9]{8,12}$/.test(code))return toast('Enter the M-Pesa code, 8 to 12 letters and numbers.');
+    const parts=k.split('|'),iid=parts[0],wid=parts[1];
+    return after(async()=>{await api('/payouts/'+encodeURIComponent(iid)+'/'+encodeURIComponent(wid),{method:'POST',body:{code}})},'Marked as paid.');
+  }
+  else if(a==='copypay'){
+    const rows=db.invoices.flatMap(i=>(i.lines||[]).map(l=>({i,l}))).filter(({i,l})=>invCalc(i).labourPaid&&!db.payouts[i.id+'|'+l.wid]);
+    copy('name,phone,amount,invoice\n'+rows.map(({i,l})=>`${l.name},${wById(l.wid)?.phone||''},${l.amount},${i.id}`).join('\n'),'Payout list copied.');
+  }
+  else if(a==='hiderole'&&u.role==='founder'){
+    const x=role(b.dataset.id);if(!x)return;
+    return after(async()=>{await api('/roles/'+encodeURIComponent(x.id)+'/hide',{method:'PATCH',body:{hide:!x.hide}})},x.hide?'Role shown.':'Role hidden.');
+  }
+  else if(a==='csvsample'){ui.csv=SAMPLE_CSV;ui.csvMsg='';render()}
+  else if(a==='csvgo'&&u.role==='founder'){
+    const rows=csvParse(ui.csv);
+    if(rows.length<2){ui.csvMsg='Paste the header row and at least one worker.';return render()}
+    const H=rows[0].map(x=>x.trim().toLowerCase()),col=n=>H.indexOf(n);
+    if(['name','id','phone'].some(n=>col(n)<0)){ui.csvMsg='The first row must include the columns: name, id, phone.';return render()}
+    const roleIdByName=n=>{const x=db.roles.find(r=>r.n.toLowerCase()===String(n).trim().toLowerCase());return x?x.id:null};
+    const payloadRows=rows.slice(1).map(r=>{const g=n=>col(n)>=0?(r[col(n)]||'').trim():'';
+      return {name:g('name'),id:g('id'),phone:g('phone'),dob:g('dob'),gender:g('gender'),village:g('village'),
+        roles:g('roles').split(';').map(roleIdByName).filter(Boolean),
+        referee1_name:g('referee1_name'),referee1_phone:g('referee1_phone'),referee2_name:g('referee2_name'),referee2_phone:g('referee2_phone')};
+    });
+    if(busy)return;busy=true;
+    try{
+      const res=await api('/workers/import',{method:'POST',body:{rows:payloadRows}});
+      await refresh();
+      const bad=res.skipped||[];
+      ui.csvMsg=`Imported ${res.imported} ${res.imported===1?'worker':'workers'}.`+(bad.length?`\n${bad.length} skipped:\n`+bad.join('\n'):'');
+      if(res.imported)ui.csv='';
+      render();
+    }catch(err){ui.csvMsg=err.message;render()}
+    finally{busy=false}
+  }
+  else if(a==='copyrep'){const m=[...document.querySelectorAll('.tw tbody tr')].map(tr=>[...tr.children].map(td=>td.textContent.trim().replace(/,/g,'')).join(','));copy('metric,value\n'+m.join('\n'),'Report copied.')}
+});
+boot();
+</script>
+
+</body></html>

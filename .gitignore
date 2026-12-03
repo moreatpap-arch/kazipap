@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.venv/
+venv/
+env/
+ENV/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Test files
+*_test.db
+*_test_token.txt
+*_test_token.txt
+scratch_test.db
+e2e_test.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Backups
+backups/
+*.backup
+*.bak
+
+# Prototype/backup files
+KAZIPAP.prototype-backup.html
+_check.js
+_new_events.js
+
+# Audit reports (keep if needed, but can be generated)
+KAZIPAP-AUDIT.md
+KAZIPAP-COMPREHENSIVE-AUDIT.md
