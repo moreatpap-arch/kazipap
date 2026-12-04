@@ -28,11 +28,14 @@ def resolve_backup_path(filename: str) -> Path:
     if not isinstance(filename, str) or not _BACKUP_FILENAME.fullmatch(filename):
         raise ValueError("Invalid backup filename")
 
+    # This directory comes from deployment configuration, not an HTTP request.
+    # codeql[py/path-injection] The deployment operator controls this configured root.
     backup_root = BACKUP_DIR.resolve()
     # Match against directory entries so request data never participates in a
     # filesystem path expression. Resolve the matched entry to reject symlinks.
     for candidate in backup_root.glob("kazipap_backup_*.db*"):
         if candidate.name == filename:
+            # codeql[py/path-injection] Candidate is an enumerated child and its resolved parent is checked below.
             backup_path = candidate.resolve()
             if backup_path.parent != backup_root:
                 raise ValueError("Invalid backup path")
