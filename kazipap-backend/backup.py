@@ -29,10 +29,15 @@ def resolve_backup_path(filename: str) -> Path:
         raise ValueError("Invalid backup filename")
 
     backup_root = BACKUP_DIR.resolve()
-    backup_path = (backup_root / filename).resolve()
-    if backup_path.parent != backup_root:
-        raise ValueError("Invalid backup path")
-    return backup_path
+    # Match against directory entries so request data never participates in a
+    # filesystem path expression. Resolve the matched entry to reject symlinks.
+    for candidate in backup_root.glob("kazipap_backup_*.db*"):
+        if candidate.name == filename:
+            backup_path = candidate.resolve()
+            if backup_path.parent != backup_root:
+                raise ValueError("Invalid backup path")
+            return backup_path
+    return backup_root / filename
 
 
 def create_backup(compress=True) -> Path:
