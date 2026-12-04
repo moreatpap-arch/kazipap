@@ -5,6 +5,7 @@ import shutil
 import sqlite3
 import subprocess
 import gzip
+import re
 from datetime import datetime
 from pathlib import Path
 from contextlib import contextmanager
@@ -15,10 +16,23 @@ BACKUP_DIR = Path(os.environ.get("KAZIPAP_BACKUP_DIR", DB_PATH.parent / "backups
 BACKUP_DIR.mkdir(parents=True, exist_ok=True)
 
 RETENTION_DAYS = int(os.environ.get("KAZIPAP_BACKUP_RETENTION_DAYS", "30"))
+_BACKUP_FILENAME = re.compile(r"kazipap_backup_\d{8}_\d{6}\.db(?:\.gz)?\Z")
 
 
 def _timestamp():
     return datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def resolve_backup_path(filename: str) -> Path:
+    """Resolve a listed backup name and reject traversal or symlink escapes."""
+    if not isinstance(filename, str) or not _BACKUP_FILENAME.fullmatch(filename):
+        raise ValueError("Invalid backup filename")
+
+    backup_root = BACKUP_DIR.resolve()
+    backup_path = (backup_root / filename).resolve()
+    if backup_path.parent != backup_root:
+        raise ValueError("Invalid backup path")
+    return backup_path
 
 
 def create_backup(compress=True) -> Path:
@@ -72,7 +86,7 @@ def restore_backup(filename: str, verify=True) -> bool:
     Restore database from backup.
     Uses a temporary file and atomic rename for safety.
     """
-    backup_path = BACKUP_DIR / filename
+    backup_path = resolve_backup_path(filename)
     if not backup_path.exists():
         raise FileNotFoundError(f"Backup not found: {filename}")
 
@@ -136,7 +150,7 @@ def cleanup_old_backups():
 
 def verify_backup(filename: str) -> dict:
     """Verify a backup file and return info."""
-    backup_path = BACKUP_DIR / filename
+    backup_path = resolve_backup_path(filename)
     if not backup_path.exists():
         raise FileNotFoundError(f"Backup not found: {filename}")
 
