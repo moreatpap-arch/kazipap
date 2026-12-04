@@ -26,7 +26,7 @@ python-dotenv==1.0.1
 # Testing
 pytest==9.2.0
 pytest-asyncio==1.5.0
-httpx==0.28.0
+httpx==0.29.0
 
 # Type Checking (optional)
 # mypy==1.13.0
