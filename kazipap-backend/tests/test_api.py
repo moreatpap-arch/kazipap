@@ -2,6 +2,7 @@ import itertools
 import sqlite3
 from datetime import date, timedelta
 
+import pytest
 import db as dbmod
 import backup as backupmod
 from main import _InlineScriptCollector
