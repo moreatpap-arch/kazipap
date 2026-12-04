@@ -1,6 +1,7 @@
 """Redis-based distributed rate limiter for multi-worker deployments."""
 
 import os
+import secrets
 import time
 from functools import wraps
 from typing import Optional
@@ -66,7 +67,9 @@ class RateLimiter:
                 pipe = client.pipeline()
                 pipe.zremrangebyscore(key, 0, window_start)
                 pipe.zcard(key)
-                pipe.zadd(key, {str(now): now})
+                # A timestamp alone collides for requests arriving in the same second,
+                # which would undercount high-volume bursts in the sliding window.
+                pipe.zadd(key, {f"{now}:{secrets.token_urlsafe(12)}": now})
                 pipe.expire(key, window + 1)
                 results = pipe.execute()
 

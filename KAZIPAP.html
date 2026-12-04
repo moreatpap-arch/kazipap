@@ -326,7 +326,10 @@ function trySubmit(key,fn){
   if(pendingSubmissions.has(key))return false;
   pendingSubmissions.add(key);
   setLoading(key,true);
-  Promise.resolve(fn()).finally(()=>{pendingSubmissions.delete(key);setLoading(key,false)});
+  Promise.resolve().then(fn).catch(err=>{
+    ui.err=err&&err.message?err.message:'Something went wrong. Please try again.';
+    render();
+  }).finally(()=>{pendingSubmissions.delete(key);setLoading(key,false)});
   return true;
 }
 const PUB=['home','about','services','how','contact','faq','legal','join-employee','join-employer','login','admin','thanks'];
@@ -557,7 +560,8 @@ function loginV(msg){
   <div class="seg"><label><input type="radio" name="lm" value="phone"${L.mode==='phone'?' checked':''} data-act="lmode"><span>Phone and code</span></label><label><input type="radio" name="lm" value="email"${L.mode==='email'?' checked':''} data-act="lmode"><span>Email and password</span></label></div>
   <form id="loginForm" class="stack" novalidate>${L.mode==='phone'?
    `${F('l-phone',T('Phone number'),I('l-phone','tel',L.phone,'inputmode="tel" autocomplete="tel"'+(otp?' readonly':'')),'Workers and employers log in with a code sent by SMS.')}${otp?F('l-code','6-digit code',I('l-code','text','','inputmode="numeric" maxlength="6" autocomplete="one-time-code"'))+(L.devCode?`<div class="note">No SMS provider is configured in this environment. Use code <b>${esc(L.devCode)}</b>.</div>`:''):''}`:
-   `${F('l-email','Email',I('l-email','email',L.email,'autocomplete="email"'))}${F('l-pass','Password',I('l-pass','password','','autocomplete="current-password"'))}<p class="hint">For employers and staff who set a password.</p>`}
+   `${F('l-email','Email',I('l-email','email',L.email,'autocomplete="email"'))}${F('l-pass','Password',I('l-pass','password','','autocomplete="current-password"'))}${F('l-totp','Authenticator code (staff, if enabled)',I('l-totp','text','','inputmode="numeric" maxlength="6" autocomplete="one-time-code"'))}<p class="hint">For employers and staff who set a password.</p>`}
+  ${L.mode==='phone'&&otp?F('l-totp','Authenticator code (staff, if enabled)',I('l-totp','text','','inputmode="numeric" maxlength="6" autocomplete="one-time-code"')):''}
   ${errBox()}<button class="btn pri big" type="submit">${L.mode==='phone'&&!otp?T('Send code'):T('Log in')}</button></form>
   <p class="sm">New here? <a href="#join-employee">${T('Join as Employee')}</a> or <a href="#join-employer">${T('Join as Employer')}</a>.</p></div>`;
 }
@@ -579,26 +583,26 @@ async function loginSubmit(){
         const r=await api('/auth/otp/request',{method:'POST',auth:false,body:{phone:p}});
         L.phone=p;L.step=1;L.devCode=r&&r.dev_code?r.dev_code:'';ui.err='';return render();
       }
-      const r=await api('/auth/otp/verify',{method:'POST',auth:false,body:{phone:L.phone,code:v('l-code')}});
+      const r=await api('/auth/otp/verify',{method:'POST',auth:false,body:{phone:L.phone,code:v('l-code'),totp:v('l-totp')||null}});
       return await finishLogin(r);
     }
     const email=v('l-email').toLowerCase(),password=document.getElementById('l-pass').value;
     L.email=email;
-    const r=await api('/auth/login',{method:'POST',auth:false,body:{email,password}});
+    const r=await api('/auth/login',{method:'POST',auth:false,body:{email,password,totp:v('l-totp')||null}});
     await finishLogin(r);
   })){}
 }
 function adminLoginV(msg){
   const A=ui.adm;
   return `<div class="sec in stack" style="max-width:480px"><h1 style="font-size:1.6rem">Staff login</h1>${msg?`<div class="note">${esc(msg)}</div>`:''}
-  <form id="adminForm" class="stack" novalidate>${F('s-email','Email',I('s-email','email',A.email,'autocomplete="username"'))}${F('s-pass','Password',I('s-pass','password','','autocomplete="current-password"'))}
+  <form id="adminForm" class="stack" novalidate>${F('s-email','Email',I('s-email','email',A.email,'autocomplete="username"'))}${F('s-pass','Password',I('s-pass','password','','autocomplete="current-password"'))}${F('s-totp','Authenticator code',I('s-totp','text','','inputmode="numeric" maxlength="6" autocomplete="one-time-code"'))}
   ${errBox()}<button class="btn pri big" type="submit">Log in</button></form>
   <p class="sm muted">Staff accounts are created by KAZIPAP. Workers and employers use <a href="#login">the normal login</a>.</p></div>`;
 }
 async function adminSubmit(){
   if(!trySubmit('admin-login',async()=>{
     const email=v('s-email').toLowerCase(),password=document.getElementById('s-pass').value;
-    const r=await api('/auth/login',{method:'POST',auth:false,body:{email,password}});
+    const r=await api('/auth/login',{method:'POST',auth:false,body:{email,password,totp:v('s-totp')||null}});
     if(r.user.role!=='staff'&&r.user.role!=='founder'){ui.err='Use the normal login for worker and employer accounts.';return render()}
     ui.adm.email=email;
     await finishLogin(r);

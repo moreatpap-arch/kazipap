@@ -300,6 +300,17 @@ class LoginRequest(BaseModel):
     email: str | None = None
     phone: str | None = None
     password: str
+    totp: str | None = None
+
+    @field_validator("totp")
+    @classmethod
+    def totp_ok(cls, value):
+        if value is None or value == "":
+            return None
+        value = str(value).strip()
+        if not re.fullmatch(r"\d{6}", value):
+            raise ValueError("Enter the 6-digit authenticator code.")
+        return value
 
     @field_validator("email")
     @classmethod
@@ -334,6 +345,7 @@ class OtpRequest(BaseModel):
 class OtpVerify(BaseModel):
     phone: str
     code: str
+    totp: str | None = None
 
     @field_validator("phone")
     @classmethod
@@ -346,6 +358,16 @@ class OtpVerify(BaseModel):
         value = str(value or "").strip()
         if not re.fullmatch(r"\d{6}", value):
             raise ValueError("Enter the 6-digit code.")
+        return value
+
+    @field_validator("totp")
+    @classmethod
+    def totp_ok(cls, value):
+        if value is None or value == "":
+            return None
+        value = str(value).strip()
+        if not re.fullmatch(r"\d{6}", value):
+            raise ValueError("Enter the 6-digit authenticator code.")
         return value
 
 

@@ -140,23 +140,19 @@ _attempts = defaultdict(deque)
 
 
 def rate_limit(request: Request, bucket, limit, window=60):
-    """Fixed-window, in-process limiter. Suitable for a single worker process."""
+    """Apply the shared Redis-backed limiter, with an in-process fallback."""
     client = request.client.host if request.client else "unknown"
-    key = (client, bucket)
-    now = time.monotonic()
-    hits = _attempts[key]
-    while hits and now - hits[0] > window:
-        hits.popleft()
-    if len(hits) >= limit:
+    from rate_limiter import get_rate_limiter
+
+    allowed, remaining, reset_time = get_rate_limiter().check_limit(client, bucket, limit, window)
+    request.state.rate_limit_remaining = remaining
+    request.state.rate_limit_reset = reset_time
+    if not allowed:
         raise HTTPException(
             status_code=429,
             detail="Too many requests. Please wait a moment and try again.",
+            headers={"Retry-After": str(max(1, reset_time - int(time.time())))},
         )
-    hits.append(now)
-
-
-def reset_rate_limits():
-    _attempts.clear()
 
 
 def revoke_tokens(conn, user_id):
@@ -307,6 +303,9 @@ def check_login_lockout(identifier: str, ip: str | None) -> tuple[bool, int]:
 def reset_rate_limits():
     _attempts.clear()
     _login_failures.clear()
+    from rate_limiter import get_rate_limiter
+
+    get_rate_limiter()._local_fallback.clear()
 
 
 # TOTP (2FA) support

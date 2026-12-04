@@ -62,7 +62,7 @@ origins = [
     origin.strip()
     for origin in os.environ.get(
         "KAZIPAP_CORS_ORIGINS",
-        "http://localhost:8000,http://127.0.0.1:8000,http://localhost:3000,null",
+        "http://localhost:8000,http://127.0.0.1:8000,http://localhost:3000",
     ).split(",")
     if origin.strip()
 ]
@@ -132,13 +132,23 @@ def db_status():
 def spa():
     if not FRONTEND_PATH.exists():
         raise HTTPException(status_code=404, detail="Frontend file not found.")
-    response = FileResponse(FRONTEND_PATH, media_type="text/html")
+    response = FileResponse(FRONTEND_PATH, media_type="text/html", headers={"Cache-Control": "no-store"})
+    import base64
+    import hashlib
+    import re
+
+    html = FRONTEND_PATH.read_text(encoding="utf-8")
+    inline_scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script\s*>", html, flags=re.IGNORECASE | re.DOTALL)
+    script_hashes = " ".join(
+        "'sha256-" + base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii") + "'"
+        for script in inline_scripts
+    )
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
         "img-src 'self' data: https:; "
         "style-src 'self' 'unsafe-inline'; "
-        "script-src 'self' 'unsafe-inline'; "
-        "connect-src 'self' http://127.0.0.1:8000 http://localhost:8000; "
+        f"script-src 'self' {script_hashes}; script-src-attr 'none'; "
+        "connect-src 'self'; "
         "frame-ancestors 'none'; base-uri 'self'"
     )
     return response

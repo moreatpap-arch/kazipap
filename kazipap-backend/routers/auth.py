@@ -47,7 +47,7 @@ from services import otp_hash, otp_matches
 
 router = APIRouter()
 
-DEV_MODE = os.environ.get("KAZIPAP_DEV_MODE", "1").lower() in ("1", "true", "yes")
+DEV_MODE = os.environ.get("KAZIPAP_DEV_MODE", "0").lower() in ("1", "true", "yes")
 OTP_TTL_MINUTES = 5
 OTP_MAX_ATTEMPTS = 5
 EMAIL_VERIFICATION_TTL_HOURS = 24
@@ -106,6 +106,7 @@ def login(payload: LoginRequest, request: Request):
         )
 
     rate_limit(request, "login", 10)
+    totp_required = False
     with transaction() as conn:
         row = _find_by_contact(conn, payload.email, payload.phone)
         success = False
@@ -114,22 +115,28 @@ def login(payload: LoginRequest, request: Request):
             and row["is_active"]
             and verify_password(payload.password, row["password_hash"])
         ):
-            success = True
-            user = {
-                "id": row["id"],
-                "role": row["role"],
-                "token_version": row["token_version"],
-            }
-            user_public = public_user(conn, row)
-            audit(conn, row["name"] or row["email"] or row["phone"], "Logged in")
+            if row["role"] in ("staff", "founder") and is_totp_verified(conn, row["id"]):
+                if not payload.totp or not verify_totp_for_user(conn, row["id"], payload.totp):
+                    totp_required = True
+            if not totp_required:
+                success = True
+                user = {
+                    "id": row["id"],
+                    "role": row["role"],
+                    "token_version": row["token_version"],
+                }
+                user_public = public_user(conn, row)
+                audit(conn, row["name"] or row["email"] or row["phone"], "Logged in")
 
-            # Create refresh token
-            refresh_token = create_refresh_token(conn, row["id"])
+                # Create refresh token
+                refresh_token = create_refresh_token(conn, row["id"])
 
-            access_token = create_access_token(user)
+                access_token = create_access_token(user)
         record_login_attempt(conn, identifier, ip, success)
 
     if not success:
+        if totp_required:
+            raise HTTPException(status_code=401, detail="A valid authenticator code is required.")
         raise HTTPException(status_code=401, detail="Invalid email/phone or password.")
 
     return {
@@ -233,6 +240,7 @@ def verify_otp(payload: OtpVerify, request: Request):
         )
 
     rate_limit(request, "otp-verify", 10)
+    totp_required = False
     with transaction() as conn:
         record = conn.execute(
             "SELECT * FROM otps WHERE phone = ?", (payload.phone,)
@@ -246,16 +254,21 @@ def verify_otp(payload: OtpVerify, request: Request):
                         "SELECT * FROM users WHERE phone = ? AND is_active = 1", (payload.phone,)
                     ).fetchone()
                     if row is not None:
-                        conn.execute("DELETE FROM otps WHERE phone = ?", (payload.phone,))
-                        user_public = public_user(conn, row)
-                        token_user = {
-                            "id": row["id"],
-                            "role": row["role"],
-                            "token_version": row["token_version"],
-                        }
-                        audit(conn, row["name"] or row["phone"], "Logged in with a one-time code")
-                        refresh_token = create_refresh_token(conn, row["id"])
-                        access_token = create_access_token(token_user)
+                        if row["role"] in ("staff", "founder") and is_totp_verified(conn, row["id"]):
+                            if not payload.totp or not verify_totp_for_user(conn, row["id"], payload.totp):
+                                success = False
+                                totp_required = True
+                        if not totp_required:
+                            conn.execute("DELETE FROM otps WHERE phone = ?", (payload.phone,))
+                            user_public = public_user(conn, row)
+                            token_user = {
+                                "id": row["id"],
+                                "role": row["role"],
+                                "token_version": row["token_version"],
+                            }
+                            audit(conn, row["name"] or row["phone"], "Logged in with a one-time code")
+                            refresh_token = create_refresh_token(conn, row["id"])
+                            access_token = create_access_token(token_user)
         elif record is not None and record["attempts"] >= OTP_MAX_ATTEMPTS:
             conn.execute("DELETE FROM otps WHERE phone = ?", (payload.phone,))
 
@@ -267,6 +280,8 @@ def verify_otp(payload: OtpVerify, request: Request):
         record_login_attempt(conn, identifier, ip, success)
 
     if not success:
+        if totp_required:
+            raise HTTPException(status_code=401, detail="A valid authenticator code is required.")
         if record and record["attempts"] >= OTP_MAX_ATTEMPTS:
             raise HTTPException(status_code=429, detail="Too many attempts. Request a new code.")
         raise HTTPException(status_code=401, detail="That code is not correct or has expired.")
