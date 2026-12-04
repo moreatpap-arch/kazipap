@@ -18,7 +18,7 @@ redis==5.2.1
 # Validation
 pydantic==2.10.0
 pydantic-core==2.27.0
-email-validator==2.2.0
+email-validator==2.4.0
 
 # Utilities
 python-dotenv==1.0.1
