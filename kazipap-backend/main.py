@@ -10,6 +10,7 @@ The SPA is served at /app and calls this API on the same origin.
 import os
 import sqlite3
 from contextlib import asynccontextmanager
+from html.parser import HTMLParser
 
 import jwt
 from fastapi import FastAPI, HTTPException
@@ -43,6 +44,28 @@ from routers import (
 )
 
 VERSION = "1.0.0"
+
+
+class _InlineScriptCollector(HTMLParser):
+    """Collect inline script text for content security policy hashes."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.scripts = []
+        self._script_parts = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "script":
+            self._script_parts = [] if not any(key.lower() == "src" for key, _ in attrs) else None
+
+    def handle_data(self, data):
+        if self._script_parts is not None:
+            self._script_parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "script" and self._script_parts is not None:
+            self.scripts.append("".join(self._script_parts))
+            self._script_parts = None
 
 
 @asynccontextmanager
@@ -135,10 +158,11 @@ def spa():
     response = FileResponse(FRONTEND_PATH, media_type="text/html", headers={"Cache-Control": "no-store"})
     import base64
     import hashlib
-    import re
 
     html = FRONTEND_PATH.read_text(encoding="utf-8")
-    inline_scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script\s*>", html, flags=re.IGNORECASE | re.DOTALL)
+    parser = _InlineScriptCollector()
+    parser.feed(html)
+    inline_scripts = parser.scripts
     script_hashes = " ".join(
         "'sha256-" + base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii") + "'"
         for script in inline_scripts

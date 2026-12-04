@@ -2,7 +2,10 @@ import itertools
 import sqlite3
 from datetime import date, timedelta
 
+import pytest
 import db as dbmod
+import backup as backupmod
+from main import _InlineScriptCollector
 from conftest import auth, next_phone
 
 _id_counter = itertools.count(1000000)
@@ -126,6 +129,34 @@ def test_health_and_spa(client):
     assert spa.status_code == 200
     assert "text/html" in spa.headers["content-type"]
     assert "Content-Security-Policy" in spa.headers
+
+
+def test_backup_path_rejects_traversal_and_symlink_escape(tmp_path, monkeypatch):
+    backup_dir = tmp_path / "backups"
+    backup_dir.mkdir()
+    monkeypatch.setattr(backupmod, "BACKUP_DIR", backup_dir)
+
+    safe_name = "kazipap_backup_20261204_120000.db.gz"
+    assert backupmod.resolve_backup_path(safe_name) == backup_dir.resolve() / safe_name
+    for name in ("../outside.db", "kazipap_backup_20261204_120000.db/..", "other.db"):
+        with pytest.raises(ValueError):
+            backupmod.resolve_backup_path(name)
+
+    outside = tmp_path / "outside.db"
+    outside.write_text("sensitive", encoding="utf-8")
+    link = backup_dir / safe_name
+    try:
+        link.symlink_to(outside)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlink creation is unavailable")
+    with pytest.raises(ValueError):
+        backupmod.resolve_backup_path(safe_name)
+
+
+def test_inline_script_collector_handles_multiline_end_tags_and_skips_external():
+    parser = _InlineScriptCollector()
+    parser.feed('<script>const x = "ok";</script>\n<script src="app.js"></script>\n<script>y();</script\n >')
+    assert parser.scripts == ['const x = "ok";', "y();"]
 
 
 def test_worker_registration_login_and_state(client):

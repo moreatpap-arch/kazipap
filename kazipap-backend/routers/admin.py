@@ -8,7 +8,10 @@ from schemas import ContactCreate
 from security import rate_limit, require_founder, require_staff
 from serializers import audit_dict, contact_dict, notification_dict
 from services import invoice_totals
-from backup import create_backup, list_backups, restore_backup, verify_backup, cleanup_old_backups
+from backup import (
+    create_backup, list_backups, restore_backup, verify_backup,
+    cleanup_old_backups, resolve_backup_path,
+)
 
 public_router = APIRouter()
 router = APIRouter()
@@ -103,6 +106,8 @@ def verify_backup_endpoint(filename: str, _: dict = Depends(require_founder)):
     try:
         result = verify_backup(filename)
         return result
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid backup filename")
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Backup not found")
     except Exception as e:
@@ -115,6 +120,8 @@ def restore_backup_endpoint(filename: str, _: dict = Depends(require_founder)):
     try:
         restore_backup(filename)
         return {"success": True, "message": "Database restored. Restart the application."}
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid backup filename")
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Backup not found")
     except Exception as e:
@@ -124,8 +131,10 @@ def restore_backup_endpoint(filename: str, _: dict = Depends(require_founder)):
 @router.delete("/backups/{filename}")
 def delete_backup_endpoint(filename: str, _: dict = Depends(require_founder)):
     """Delete a backup file."""
-    from backup import BACKUP_DIR
-    backup_path = BACKUP_DIR / filename
+    try:
+        backup_path = resolve_backup_path(filename)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid backup filename")
     if not backup_path.exists():
         raise HTTPException(status_code=404, detail="Backup not found")
     try:
